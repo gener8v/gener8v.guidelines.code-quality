@@ -18,7 +18,7 @@ _ASSIGNMENT = re.compile(
 )
 _NOT_SECRET_NAME = re.compile(
     r"(?i)(url|uri|endpoint|path|field|name|type|label|_id$|-id$|header|param|length|min|max|pattern|regex|hint|"
-    r"prompt|placeholder|env|file|prefix|suffix|count|expir|ttl|limit|kind|arn|tokeniz|tokens|policy|key_id|keyid)"
+    r"prompt|placeholder|env|file|prefix|suffix|count|expir|ttl|limit|kind|arn|tokeniz|tokens|policy|key_id|keyid|encoding|tiktoken)"
 )
 _PLACEHOLDER = re.compile(r"(?i)(example|sample|dummy|placeholder|changeme|your|xxxx|\*\*\*|\.\.\.|redacted|fake|test)")
 _NOT_A_VALUE = re.compile(r"^(?:[a-z_.\-]+|[A-Z_.\-]+|[$<{%].*|https?:.*|\.?/.*|(?i:env\(.*))$")

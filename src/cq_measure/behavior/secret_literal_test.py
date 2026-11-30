@@ -34,7 +34,7 @@ class SecretLiteralTest(unittest.TestCase):
         self.assertEqual(mask("abcdefgh"), "abcd****")
 
     def test_identifiers_and_env_references_are_not_values(self):
-        text = 'secret_key = "env(SECRET_VALUE)"\nsecret = "appRoleAssignmentRequired"\n'
+        text = 'secret_key = "env(SECRET_VALUE)"\nsecret = "appRoleAssignmentRequired"\nDEFAULT_TIKTOKEN_ENCODING = "cl100k_base"\n'
         self.assertEqual(findings_for({"settings.py": text}, "secret-literal"), [])
 
     def test_real_looking_keys_are_still_found(self):
