@@ -93,9 +93,16 @@ def looks_secret(name: str, value: str) -> bool:
     """Return True for a secret-like name with a value that is not a placeholder, a word, or a path."""
     if _NOT_SECRET_NAME.search(name) or looks_fake(value) or _NOT_A_VALUE.match(value) or _IDENTIFIER.match(value):
         return False
-    mixed_case = any(c.isupper() for c in value) and any(c.islower() for c in value)
-    varied = any(c.isdigit() for c in value) or len(set(value)) >= 10
-    return (_mixed(value) or mixed_case) and len(set(value)) >= 4 and varied
+    return _mixed_case(value) and len(set(value)) >= 4 and _varied(value)
+
+
+def _mixed_case(value: str) -> bool:
+    return _mixed(value) or (any(c.isupper() for c in value) and any(c.islower() for c in value))
+
+
+def _varied(value: str) -> bool:
+    """Return True for a value with a digit, or with at least 10 different characters."""
+    return any(c.isdigit() for c in value) or len(set(value)) >= 10
 
 
 def check_secret_literal(workspace, emit) -> None:
