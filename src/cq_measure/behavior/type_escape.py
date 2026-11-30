@@ -10,6 +10,9 @@ from cq_measure.codebase import JAVASCRIPT_LANGUAGES, is_declaration
 _TS_ANY = re.compile(r":\s*any\b(?![\w$])|\bas\s+any\b(?![\w$])|<any>")
 _TS_DIRECTIVE = re.compile(r"@ts-(?:ignore|nocheck)\b")
 _ESLINT_DISABLE = re.compile(r"\beslint-disable(?:-next-line|-line)?\b")
+_TYPE_RULE = re.compile(
+    r"@typescript-eslint/(?:no-explicit-any|ban-ts-comment|no-unsafe-[\w-]+|no-non-null-assertion)$"
+)
 _PY_IGNORE = re.compile(r"\btype:\s*ignore\b(?!\[)")
 
 
@@ -24,9 +27,15 @@ def javascript_escapes(workspace, source) -> dict[int, set[str]]:
         if directive:
             found.setdefault(comment.line, set()).add(f"`{directive.group()}`")
         eslint = _ESLINT_DISABLE.search(comment.text)
-        if eslint and "--" not in comment.text[eslint.end() :]:
+        if eslint and "--" not in comment.text[eslint.end() :] and _disables_types(comment.text[eslint.end() :]):
             found.setdefault(comment.line, set()).add("`eslint-disable` without a `--` reason")
     return found
+
+
+def _disables_types(rest: str) -> bool:
+    """Return True for a blanket disable, or a disable that names a type rule."""
+    rules = [rule for rule in re.split(r"[\s,]+", rest.replace("*/", "")) if rule]
+    return not rules or any(_TYPE_RULE.match(rule) for rule in rules)
 
 
 def python_escapes(workspace, source) -> dict[int, set[str]]:
