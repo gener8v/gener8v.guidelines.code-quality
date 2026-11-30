@@ -1,0 +1,438 @@
+{
+  "1.1": {
+    "title": "Keep each source file short",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/01-files.md#11-keep-each-source-file-short"
+  },
+  "1.2": {
+    "title": "Put one concept in each file",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/01-files.md#12-put-one-concept-in-each-file"
+  },
+  "1.3": {
+    "title": "Name the file for its primary concept",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/01-files.md#13-name-the-file-for-its-primary-concept"
+  },
+  "1.4": {
+    "title": "Spell each role suffix one way in the whole repository",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/01-files.md#14-spell-each-role-suffix-one-way-in-the-whole-repository"
+  },
+  "1.5": {
+    "title": "Use one case convention for file names in each language",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/01-files.md#15-use-one-case-convention-for-file-names-in-each-language"
+  },
+  "2.1": {
+    "title": "Keep the repository root clean",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#21-keep-the-repository-root-clean"
+  },
+  "2.2": {
+    "title": "Keep each directory small",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#22-keep-each-directory-small"
+  },
+  "2.3": {
+    "title": "Keep the directory tree shallow",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#23-keep-the-directory-tree-shallow"
+  },
+  "2.4": {
+    "title": "Never give a directory or a file a junk-drawer name",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#24-never-give-a-directory-or-a-file-a-junk-drawer-name"
+  },
+  "2.5": {
+    "title": "Start each path with a domain function, then narrow it",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#25-start-each-path-with-a-domain-function-then-narrow-it"
+  },
+  "2.6": {
+    "title": "Do not nest a directory only to hold one directory",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#26-do-not-nest-a-directory-only-to-hold-one-directory"
+  },
+  "2.7": {
+    "title": "Give scripts and generated code their own directory",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#27-give-scripts-and-generated-code-their-own-directory"
+  },
+  "2.8": {
+    "title": "Use the case convention of the language for directory names",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/02-directories.md#28-use-the-case-convention-of-the-language-for-directory-names"
+  },
+  "3.1": {
+    "title": "Give each package one public entry point",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#31-give-each-package-one-public-entry-point"
+  },
+  "3.2": {
+    "title": "Do not import the internals of another package",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#32-do-not-import-the-internals-of-another-package"
+  },
+  "3.3": {
+    "title": "Do not climb more than two levels in a relative import",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#33-do-not-climb-more-than-two-levels-in-a-relative-import"
+  },
+  "3.4": {
+    "title": "Keep dependencies pointing inward",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#34-keep-dependencies-pointing-inward"
+  },
+  "3.5": {
+    "title": "Do not make import cycles",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#35-do-not-make-import-cycles"
+  },
+  "3.6": {
+    "title": "Limit the number of internal imports in one file",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#36-limit-the-number-of-internal-imports-in-one-file"
+  },
+  "3.7": {
+    "title": "Name a package for the domain function that it holds",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/03-packages.md#37-name-a-package-for-the-domain-function-that-it-holds"
+  },
+  "4.1": {
+    "title": "Keep functions short",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#41-keep-functions-short"
+  },
+  "4.2": {
+    "title": "Keep nesting shallow",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#42-keep-nesting-shallow"
+  },
+  "4.3": {
+    "title": "Keep each function simple",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#43-keep-each-function-simple"
+  },
+  "4.4": {
+    "title": "Limit the number of parameters",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#44-limit-the-number-of-parameters"
+  },
+  "4.5": {
+    "title": "Do not use a boolean parameter to switch behavior",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#45-do-not-use-a-boolean-parameter-to-switch-behavior"
+  },
+  "4.6": {
+    "title": "Keep classes small",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#46-keep-classes-small"
+  },
+  "4.7": {
+    "title": "Give each function one job",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/04-functions-and-classes.md#47-give-each-function-one-job"
+  },
+  "5.1": {
+    "title": "Define an interface only where it has two implementations",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#51-define-an-interface-only-where-it-has-two-implementations"
+  },
+  "5.2": {
+    "title": "Depend on the interface across a boundary",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#52-depend-on-the-interface-across-a-boundary"
+  },
+  "5.3": {
+    "title": "Keep interfaces small",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#53-keep-interfaces-small"
+  },
+  "5.4": {
+    "title": "Wait for the third use before you abstract",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#54-wait-for-the-third-use-before-you-abstract"
+  },
+  "5.5": {
+    "title": "Do not add layers that only pass calls through",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#55-do-not-add-layers-that-only-pass-calls-through"
+  },
+  "5.6": {
+    "title": "Prefer composition to inheritance",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#56-prefer-composition-to-inheritance"
+  },
+  "5.7": {
+    "title": "Do not mark names as interfaces or implementations",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/05-interfaces-and-abstraction.md#57-do-not-mark-names-as-interfaces-or-implementations"
+  },
+  "6.1": {
+    "title": "Put each unit test next to the file that it tests",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/06-test-placement.md#61-put-each-unit-test-next-to-the-file-that-it-tests"
+  },
+  "6.2": {
+    "title": "Name a test file for the file that it tests",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/06-test-placement.md#62-name-a-test-file-for-the-file-that-it-tests"
+  },
+  "6.3": {
+    "title": "Keep only cross-cutting tests in a top-level test directory",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/06-test-placement.md#63-keep-only-cross-cutting-tests-in-a-top-level-test-directory"
+  },
+  "6.4": {
+    "title": "Give each source file that holds logic a test",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/06-test-placement.md#64-give-each-source-file-that-holds-logic-a-test"
+  },
+  "6.5": {
+    "title": "Keep test data next to the tests that use it",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/06-test-placement.md#65-keep-test-data-next-to-the-tests-that-use-it"
+  },
+  "7.1": {
+    "title": "Do not copy blocks of code",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/07-duplication-and-dead-code.md#71-do-not-copy-blocks-of-code"
+  },
+  "7.2": {
+    "title": "Delete files that nothing uses",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/07-duplication-and-dead-code.md#72-delete-files-that-nothing-uses"
+  },
+  "7.3": {
+    "title": "Delete unused functions, classes, and exports",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/07-duplication-and-dead-code.md#73-delete-unused-functions-classes-and-exports"
+  },
+  "7.4": {
+    "title": "Do not leave commented-out code",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/structure/07-duplication-and-dead-code.md#74-do-not-leave-commented-out-code"
+  },
+  "8.1": {
+    "title": "Change only the code that the task needs",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/08-scope-of-a-change.md#81-change-only-the-code-that-the-task-needs"
+  },
+  "8.2": {
+    "title": "Do not reformat lines that you do not change",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/08-scope-of-a-change.md#82-do-not-reformat-lines-that-you-do-not-change"
+  },
+  "8.3": {
+    "title": "Keep public interfaces stable",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/08-scope-of-a-change.md#83-keep-public-interfaces-stable"
+  },
+  "8.4": {
+    "title": "Stop and ask before the scope grows",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/08-scope-of-a-change.md#84-stop-and-ask-before-the-scope-grows"
+  },
+  "8.5": {
+    "title": "Give each change one purpose",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/08-scope-of-a-change.md#85-give-each-change-one-purpose"
+  },
+  "9.1": {
+    "title": "Read the code around the change before you edit it",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/09-read-before-you-write.md#91-read-the-code-around-the-change-before-you-edit-it"
+  },
+  "9.2": {
+    "title": "Reuse what the codebase already has",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/09-read-before-you-write.md#92-reuse-what-the-codebase-already-has"
+  },
+  "9.3": {
+    "title": "Follow the conventions of the codebase",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/09-read-before-you-write.md#93-follow-the-conventions-of-the-codebase"
+  },
+  "9.4": {
+    "title": "Use only APIs that exist in the version that the project uses",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/09-read-before-you-write.md#94-use-only-apis-that-exist-in-the-version-that-the-project-uses"
+  },
+  "9.5": {
+    "title": "Find the cause before you fix the symptom",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/09-read-before-you-write.md#95-find-the-cause-before-you-fix-the-symptom"
+  },
+  "10.1": {
+    "title": "Name a thing for what it is or what it does",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/10-names-in-code.md#101-name-a-thing-for-what-it-is-or-what-it-does"
+  },
+  "10.2": {
+    "title": "Use the words of the business domain",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/10-names-in-code.md#102-use-the-words-of-the-business-domain"
+  },
+  "10.3": {
+    "title": "Give each concept one name",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/10-names-in-code.md#103-give-each-concept-one-name"
+  },
+  "10.4": {
+    "title": "Put units and formats in names",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/10-names-in-code.md#104-put-units-and-formats-in-names"
+  },
+  "10.5": {
+    "title": "Name a boolean as a statement that is true or false",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/10-names-in-code.md#105-name-a-boolean-as-a-statement-that-is-true-or-false"
+  },
+  "10.6": {
+    "title": "Do not abbreviate",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/10-names-in-code.md#106-do-not-abbreviate"
+  },
+  "11.1": {
+    "title": "Validate input at the boundary",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/11-data-and-types.md#111-validate-input-at-the-boundary"
+  },
+  "11.2": {
+    "title": "Make invalid states impossible to represent",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/11-data-and-types.md#112-make-invalid-states-impossible-to-represent"
+  },
+  "11.3": {
+    "title": "Do not escape the type system",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/11-data-and-types.md#113-do-not-escape-the-type-system"
+  },
+  "11.4": {
+    "title": "Name your constants",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/11-data-and-types.md#114-name-your-constants"
+  },
+  "11.5": {
+    "title": "Prefer immutable data",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/11-data-and-types.md#115-prefer-immutable-data"
+  },
+  "11.6": {
+    "title": "Use the correct type for money, time, and identifiers",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/11-data-and-types.md#116-use-the-correct-type-for-money-time-and-identifiers"
+  },
+  "12.1": {
+    "title": "Never swallow an error",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#121-never-swallow-an-error"
+  },
+  "12.2": {
+    "title": "Catch only the errors that you can handle",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#122-catch-only-the-errors-that-you-can-handle"
+  },
+  "12.3": {
+    "title": "Do not hide a failure behind a default value",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#123-do-not-hide-a-failure-behind-a-default-value"
+  },
+  "12.4": {
+    "title": "Fail closed",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#124-fail-closed"
+  },
+  "12.5": {
+    "title": "Give each error its context",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#125-give-each-error-its-context"
+  },
+  "12.6": {
+    "title": "Handle or log an error once",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#126-handle-or-log-an-error-once"
+  },
+  "12.7": {
+    "title": "Set a timeout on each call over the network",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#127-set-a-timeout-on-each-call-over-the-network"
+  },
+  "12.8": {
+    "title": "Release what you acquire",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/12-errors.md#128-release-what-you-acquire"
+  },
+  "13.1": {
+    "title": "Add a test for each new behavior",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#131-add-a-test-for-each-new-behavior"
+  },
+  "13.2": {
+    "title": "For a bug fix, first write a test that fails",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#132-for-a-bug-fix-first-write-a-test-that-fails"
+  },
+  "13.3": {
+    "title": "Never weaken a test to make it pass",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#133-never-weaken-a-test-to-make-it-pass"
+  },
+  "13.4": {
+    "title": "Test behavior, not implementation",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#134-test-behavior-not-implementation"
+  },
+  "13.5": {
+    "title": "Replace only the boundaries with fakes",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#135-replace-only-the-boundaries-with-fakes"
+  },
+  "13.6": {
+    "title": "Make each test deterministic",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#136-make-each-test-deterministic"
+  },
+  "13.7": {
+    "title": "Name each test for the behavior that it proves",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#137-name-each-test-for-the-behavior-that-it-proves"
+  },
+  "13.8": {
+    "title": "Test the edges",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/13-test-discipline.md#138-test-the-edges"
+  },
+  "14.1": {
+    "title": "Write comments that explain why",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/14-comments-and-docs.md#141-write-comments-that-explain-why"
+  },
+  "14.2": {
+    "title": "Do not tell the story of the change in comments",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/14-comments-and-docs.md#142-do-not-tell-the-story-of-the-change-in-comments"
+  },
+  "14.3": {
+    "title": "Keep comments true",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/14-comments-and-docs.md#143-keep-comments-true"
+  },
+  "14.4": {
+    "title": "Link each TODO to an issue",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/14-comments-and-docs.md#144-link-each-todo-to-an-issue"
+  },
+  "14.5": {
+    "title": "Update the documents that the change makes wrong",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/14-comments-and-docs.md#145-update-the-documents-that-the-change-makes-wrong"
+  },
+  "14.6": {
+    "title": "Do not write chat text into code",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/14-comments-and-docs.md#146-do-not-write-chat-text-into-code"
+  },
+  "15.1": {
+    "title": "Prefer the standard library and the dependencies that you already have",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/15-third-party-dependencies.md#151-prefer-the-standard-library-and-the-dependencies-that-you-already-have"
+  },
+  "15.2": {
+    "title": "Get approval for each new dependency",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/15-third-party-dependencies.md#152-get-approval-for-each-new-dependency"
+  },
+  "15.3": {
+    "title": "Make sure that the package is the real one",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/15-third-party-dependencies.md#153-make-sure-that-the-package-is-the-real-one"
+  },
+  "15.4": {
+    "title": "Use the package manager of the project, and commit the lockfile",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/15-third-party-dependencies.md#154-use-the-package-manager-of-the-project-and-commit-the-lockfile"
+  },
+  "15.5": {
+    "title": "Do not copy library code into the project",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/15-third-party-dependencies.md#155-do-not-copy-library-code-into-the-project"
+  },
+  "16.1": {
+    "title": "Never put a secret in code, tests, logs, or commits",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/16-security-hygiene.md#161-never-put-a-secret-in-code-tests-logs-or-commits"
+  },
+  "16.2": {
+    "title": "Use parameters for queries and commands",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/16-security-hygiene.md#162-use-parameters-for-queries-and-commands"
+  },
+  "16.3": {
+    "title": "Do not run input as code",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/16-security-hygiene.md#163-do-not-run-input-as-code"
+  },
+  "16.4": {
+    "title": "Check authorization on the server for each request",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/16-security-hygiene.md#164-check-authorization-on-the-server-for-each-request"
+  },
+  "16.5": {
+    "title": "Log events, not sensitive data",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/16-security-hygiene.md#165-log-events-not-sensitive-data"
+  },
+  "16.6": {
+    "title": "Treat the output of a model as untrusted input",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/16-security-hygiene.md#166-treat-the-output-of-a-model-as-untrusted-input"
+  },
+  "17.1": {
+    "title": "Measure before you optimize",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/17-performance.md#171-measure-before-you-optimize"
+  },
+  "17.2": {
+    "title": "Set a limit on everything that can grow",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/17-performance.md#172-set-a-limit-on-everything-that-can-grow"
+  },
+  "17.3": {
+    "title": "Do not query in a loop",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/17-performance.md#173-do-not-query-in-a-loop"
+  },
+  "17.4": {
+    "title": "Look at the complexity when the input has no limit",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/17-performance.md#174-look-at-the-complexity-when-the-input-has-no-limit"
+  },
+  "17.5": {
+    "title": "Do not block an asynchronous runtime",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/17-performance.md#175-do-not-block-an-asynchronous-runtime"
+  },
+  "18.1": {
+    "title": "Run the checks of the project",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/18-before-you-say-done.md#181-run-the-checks-of-the-project"
+  },
+  "18.2": {
+    "title": "Report exactly what you ran and what happened",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/18-before-you-say-done.md#182-report-exactly-what-you-ran-and-what-happened"
+  },
+  "18.3": {
+    "title": "Read your own diff",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/18-before-you-say-done.md#183-read-your-own-diff"
+  },
+  "18.4": {
+    "title": "Remove debug output",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/18-before-you-say-done.md#184-remove-debug-output"
+  },
+  "18.5": {
+    "title": "Say what is not finished",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/18-before-you-say-done.md#185-say-what-is-not-finished"
+  },
+  "18.6": {
+    "title": "Use the code that you changed",
+    "url": "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/guidelines/behavior/18-before-you-say-done.md#186-use-the-code-that-you-changed"
+  }
+}

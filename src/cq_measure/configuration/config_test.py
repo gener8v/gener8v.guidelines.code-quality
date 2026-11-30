@@ -6,6 +6,7 @@ from cq_measure.configuration.config import (
     deep_merge,
     load_config,
     load_defaults,
+    load_rules,
 )
 from cq_measure.testing import fixture_repo
 
@@ -33,6 +34,13 @@ class ConfigTest(unittest.TestCase):
     def test_deep_merge_replaces_lists(self):
         self.assertEqual(deep_merge({"a": {"b": 1, "c": [1]}}, {"a": {"c": [2]}}), {"a": {"b": 1, "c": [2]}})
 
+
+    def test_every_measured_rule_has_a_title_and_a_link(self):
+        rules = load_rules()
+        for spec in load_defaults()["checks"].values():
+            if spec["rule"] is not None:
+                self.assertTrue(rules[spec["rule"]]["title"])
+                self.assertIn("#", rules[spec["rule"]]["url"])
 
 if __name__ == "__main__":
     unittest.main()

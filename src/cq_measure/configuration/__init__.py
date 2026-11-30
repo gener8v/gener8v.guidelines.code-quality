@@ -5,6 +5,7 @@ from cq_measure.configuration.config import (
     deep_merge,
     load_config,
     load_defaults,
+    load_rules,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "deep_merge",
     "load_config",
     "load_defaults",
+    "load_rules",
 ]

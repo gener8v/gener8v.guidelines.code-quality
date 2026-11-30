@@ -42,3 +42,15 @@ jobs:
         run: node --test src/cq_measure/codebase/measure-typescript.test.cjs
       - name: cq-measure on this repository
         run: PYTHONPATH=src python3 -m cq_measure .
+
+  action:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The action of this repository measures this repository
+        uses: ./
+        with:
+          upload-sarif: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
