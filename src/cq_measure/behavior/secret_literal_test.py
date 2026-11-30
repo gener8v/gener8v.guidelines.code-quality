@@ -41,16 +41,20 @@ class SecretLiteralTest(unittest.TestCase):
         text = 'stripe_secret = "' + "sk_live_" + '51HxQ7aZk9LmPw3vB"\naws = "' + AWS + '"\n'
         self.assertEqual([f.line for f in findings_for({"pay.ts": text}, "secret-literal")], [1, 2])
 
-    def test_comment_lines_are_skipped(self):
-        text = '# password = "hunter2Hunter"\n  // api_key: "zX9qLm22pQ"\n-- secret = "zX9qLm22pQ"\n'
-        self.assertEqual(findings_for({"settings.py": text}, "secret-literal"), [])
+    def test_a_commented_out_secret_is_still_a_secret(self):
+        text = '# secret_key = "env(SECRET_VALUE)"\n# password = "hunter2Hunter"\n'
+        self.assertEqual([f.line for f in findings_for({"settings.py": text}, "secret-literal")], [2])
+
+    def test_a_letters_only_password_is_a_secret(self):
+        text = 'password = "CorrectHorseBattery"\n'
+        self.assertEqual([f.line for f in findings_for({"settings.py": text}, "secret-literal")], [1])
 
     def test_pem_needs_a_body(self):
         self.assertEqual(findings_for({"notes.md": PEM + "\n"}, "secret-literal"), [])
         self.assertEqual(findings_for({"check.py": f'HEADER = "{PEM}"\n'}, "secret-literal"), [])
 
-    def test_token_scan_skips_test_files(self):
-        self.assertEqual(findings_for({"config_test.py": f'aws = "{AWS}"\n'}, "secret-literal"), [])
+    def test_real_tokens_in_test_files_are_found(self):
+        self.assertEqual(len(findings_for({"config_test.py": f'aws = "{AWS}"\n'}, "secret-literal")), 1)
 
 
 if __name__ == "__main__":

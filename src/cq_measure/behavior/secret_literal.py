@@ -23,7 +23,7 @@ _NOT_SECRET_NAME = re.compile(
 _PLACEHOLDER = re.compile(r"(?i)(example|sample|dummy|placeholder|changeme|your|xxxx|\*\*\*|\.\.\.|redacted|fake|test)")
 _NOT_A_VALUE = re.compile(r"^(?:[a-z_.\-]+|[A-Z_.\-]+|[$<{%].*|https?:.*|\.?/.*|(?i:env\(.*))$")
 _IDENTIFIER = re.compile(r"^[A-Za-z_]+$")
-_COMMENT_LINE = re.compile(r"^\s*(?:#|//|--|;)")
+_PASSWORD_NAME = re.compile(r"pass(?:word|wd|phrase)?|pwd", re.I)
 _PEM_BODY = re.compile(r"[A-Za-z0-9+/=]")
 MIN_PEM_BODY = 100
 ASSIGNMENT_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".rb", ".java", ".kt", ".cs",
@@ -78,20 +78,22 @@ def _mixed(value: str) -> bool:
 def assignment_findings(text: str) -> list[tuple[int, str]]:
     """Return (line, message) for `password = "..."` style literals that look like real values."""
     found = []
-    lines = text.split("\n")
     for match in _ASSIGNMENT.finditer(text):
         name, value = match.group(1), match.group(3)
-        line = text.count("\n", 0, match.start())
-        if _COMMENT_LINE.match(lines[line]):
-            continue
         if looks_secret(name, value):
             found.append((text.count("\n", 0, match.start()) + 1, f"`{name}` is set to the literal `{mask(value)}`."))
     return found
 
 
 def looks_secret(name: str, value: str) -> bool:
-    """Return True for a secret-like name with a value that is not a placeholder, a word, or a path."""
-    if _NOT_SECRET_NAME.search(name) or looks_fake(value) or _NOT_A_VALUE.match(value) or _IDENTIFIER.match(value):
+    """Return True for a secret-like name with a value that is not a placeholder, a word, or a path.
+
+    A value made only of letters and underscores is an identifier (`appRoleAssignmentRequired`),
+    except when the name is a password: a password can be letters only.
+    """
+    if _NOT_SECRET_NAME.search(name) or looks_fake(value) or _NOT_A_VALUE.match(value):
+        return False
+    if _IDENTIFIER.match(value) and not _PASSWORD_NAME.search(name):
         return False
     return _mixed_case(value) and len(set(value)) >= 4 and _varied(value)
 
@@ -110,10 +112,8 @@ def check_secret_literal(workspace, emit) -> None:
     for source in workspace.files:
         if LOCK_FILES.search(source.path):
             continue
-        if is_testish(source.path):
-            continue
         found = token_findings(source.text)
-        if source.path.endswith(ASSIGNMENT_SUFFIXES):
+        if source.path.endswith(ASSIGNMENT_SUFFIXES) and not is_testish(source.path):
             found += assignment_findings(source.text)
         for line, message in found:
             emit.flag((source.path, line), f"{message} {advice}")
