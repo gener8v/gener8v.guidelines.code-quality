@@ -101,6 +101,12 @@ If Node.js or the `typescript` package is not available, `cq-measure` approximat
 | `code-quality:rules` | Before the agent writes, edits, refactors, or fixes code. It gives the rules index and the questions for where new code goes. |
 | `code-quality:self-check` | Before the agent says that a task is done. It runs `cq-measure` on the changed files, reviews the judged rules against the diff, corrects findings in the agent's own lines, and reports the rest with rule numbers. |
 
+The plugin also has a `Stop` hook. When the agent ends a turn in which it used Edit, Write, MultiEdit, or NotebookEdit, the hook measures the repository and keeps the findings in the files of that turn: findings for the whole file, and line findings on lines that differ from the last commit. The baseline applies. If a finding is at or above `agent_gate.block_on` (default `fail`), the hook stops the agent from ending the turn once, and gives it the findings to correct. The hook does nothing outside a git repository, and it never blocks because of its own error.
+
+- To block on `warn` findings too, or never, set `"agent_gate": { "block_on": "warn" }` in `.code-quality.json`.
+- To turn the hook off for a session, set `CQ_STOP_GATE=off`.
+- The hook needs Python 3.10 or later, or `uv`.
+
 ## Change the limits for a repository
 
 Put a `.code-quality.json` file at the root of the repository that you measure. It merges over the defaults in [`src/cq_measure/configuration/defaults.json`](src/cq_measure/configuration/defaults.json):

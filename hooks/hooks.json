@@ -1,0 +1,16 @@
+{
+  "description": "Measure the files that the agent edited in a turn with cq-measure, and block the stop on new fail findings.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/stop-gate.sh\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
