@@ -4,6 +4,7 @@ from cq_measure.baseline.comparison import Comparison, compare
 from cq_measure.baseline.recorded_findings import (
     BASELINE_NAME,
     BaselineError,
+    key_of,
     read_baseline,
     write_baseline,
 )
@@ -13,6 +14,7 @@ __all__ = [
     "BaselineError",
     "Comparison",
     "compare",
+    "key_of",
     "read_baseline",
     "write_baseline",
 ]

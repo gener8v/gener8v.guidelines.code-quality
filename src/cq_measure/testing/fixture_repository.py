@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -20,6 +21,15 @@ def fixture_repo(files: dict[str, str]):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         yield root
+
+
+def commit_all(root: Path) -> None:
+    """Make `root` a git repository (when it is not one yet), and commit all of its files."""
+    git = ["git", "-C", str(root), "-c", "user.name=fixture", "-c", "user.email=fixture@example.test"]
+    if not (root / ".git").exists():
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run([*git, "add", "--all"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "fixture"], check=True)
 
 
 def findings_for(files: dict[str, str], check: str, config: dict | None = None) -> list:

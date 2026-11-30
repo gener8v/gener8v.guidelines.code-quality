@@ -1,5 +1,5 @@
 {
-  "description": "Measure the files that the agent edited in a turn with cq-measure, and block the stop on new fail findings.",
+  "description": "Measure each turn with cq-measure, and block the stop once on the findings that the turn caused.",
   "hooks": {
     "Stop": [
       {

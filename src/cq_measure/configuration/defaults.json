@@ -95,5 +95,5 @@
     "**/middleware.*", "**/instrumentation.*"
   ],
   "public_symbols": [],
-  "agent_gate": { "block_on": "fail" }
+  "agent_gate": { "block_on": "warn", "new_dependencies": true }
 }
