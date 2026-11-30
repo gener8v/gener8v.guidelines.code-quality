@@ -42,14 +42,16 @@ def count_tokens(text: str, tokens: set[str], longest: int) -> Counter:
     """
     counts: Counter = Counter()
     for run in _RUN.finditer(text):
-        word = run.group()
-        starts = [0] + [index + 1 for index, char in enumerate(word) if char == "/"]
-        ends = {len(word)} | {index for index, char in enumerate(word) if char in "./"}
-        for begin in starts:
-            for finish in ends:
-                if begin < finish <= begin + longest and word[begin:finish] in tokens:
-                    counts[word[begin:finish]] += 1
+        counts.update(word for word in _spans(run.group(), longest) if word in tokens)
     return counts
+
+
+def _spans(word: str, longest: int):
+    """Yield each substring of `word` that can be a token match, up to `longest` characters."""
+    starts = [0] + [index + 1 for index, char in enumerate(word) if char == "/"]
+    ends = sorted({len(word)} | {index for index, char in enumerate(word) if char in "./"})
+    for begin in starts:
+        yield from (word[begin:finish] for finish in ends if begin < finish <= begin + longest)
 
 
 class _Corpus:
