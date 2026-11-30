@@ -2,31 +2,52 @@
 
 A finding with no line (a file that is too long, a directory with too many
 files) cannot be matched to the changed lines. The hook measures a copy of
-`HEAD` and keeps such a finding only when the copy does not have it.
+`HEAD` and keeps such a finding when the copy does not have it, or when its
+measured value grew: a long file that the turn made longer by `FILE_GROWTH`
+lines or more, or a full directory that the turn added a file to.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import tempfile
-from collections import Counter
+from dataclasses import replace
 from contextlib import contextmanager
 from pathlib import Path
 
-from cq_measure.baseline import compare, key_of
+from cq_measure.baseline import key_of
 from cq_measure.runner import run_checks
 from cq_measure.workspace import load_workspace
 
+FILE_GROWTH = 20
+_NUMBER = re.compile(r"\d+")
+_QUOTED = re.compile(r"`[^`]*`")
 
-def not_in_last_commit(root: Path, config: dict, findings: list, edited: list[str]) -> list:
-    """Return the findings that the last commit does not have. Without a commit, return all of them."""
+
+def new_or_grown(root: Path, config: dict, findings: list, edited: list[str]) -> list:
+    """Return the findings that the last commit does not have, or that grew. Without a commit, return all of them."""
     if not findings:
         return []
     at_head = findings_at_head(root, config, edited, {finding.check for finding in findings})
     if at_head is None:
         return findings
-    return compare(findings, Counter(key_of(finding) for finding in at_head), set()).new
+    before = {key_of(finding): finding for finding in at_head}
+    kept = []
+    for finding in findings:
+        old = before.pop(key_of(finding), None)
+        if old is None:
+            kept.append(finding)
+        elif _growth(finding) - _growth(old) >= (FILE_GROWTH if finding.check == "file-lines" else 1):
+            kept.append(replace(finding, message=f"{finding.message} At the last commit: {_growth(old)}."))
+    return kept
+
+
+def _growth(finding) -> int:
+    """Return the measured value of a finding: the first number of its message outside `quoted` names, or 0."""
+    match = _NUMBER.search(_QUOTED.sub("", finding.message))
+    return int(match.group()) if match else 0
 
 
 def findings_at_head(root: Path, config: dict, edited: list[str], checks: set[str]) -> list | None:

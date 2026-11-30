@@ -65,6 +65,15 @@ class StopGateTest(unittest.TestCase):
             (root / "src" / "a.py").write_text(LONG + "y = 2\n")
             self.assertIsNone(decide(_hook_input(root, ["src/a.py"])))
 
+    def test_a_directory_that_was_full_and_got_a_file_blocks(self):
+        files = {f"src/m{number}.py": "x = 1\n" for number in range(14)}
+        with fixture_repo(files) as root:
+            commit_all(root)
+            (root / "src" / "m14.py").write_text("x = 1\n")
+            output = decide(_hook_input(root, ["src/m14.py"]))
+        self.assertIn("15 source files in `src`; warn above 12.", output["reason"])
+        self.assertIn("At the last commit: 14.", output["reason"])
+
     def test_a_whole_file_finding_that_the_turn_caused_blocks(self):
         with fixture_repo({"src/a.py": "x = 1\n"}) as root:
             commit_all(root)

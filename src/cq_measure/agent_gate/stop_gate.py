@@ -23,7 +23,7 @@ from pathlib import Path
 
 from cq_measure.agent_gate.added_dependencies import added_dependencies
 from cq_measure.agent_gate.changed_lines import changed_lines
-from cq_measure.agent_gate.head_findings import not_in_last_commit
+from cq_measure.agent_gate.head_findings import new_or_grown
 from cq_measure.agent_gate.turn_edits import files_edited_in_last_turn
 from cq_measure.baseline import BASELINE_NAME, BaselineError, compare, read_baseline
 from cq_measure.configuration import ConfigError, load_config
@@ -73,7 +73,7 @@ def _caused_by_the_turn(root: Path, config: dict, edited: list[str]) -> list:
     places = set(edited) | _directories_of(edited)
     findings = [finding for finding in _new_findings(root, config) if finding.path in places]
     on_lines = _in_changed_lines(root, [finding for finding in findings if finding.line is not None])
-    whole = not_in_last_commit(root, config, [finding for finding in findings if finding.line is None], edited)
+    whole = new_or_grown(root, config, [finding for finding in findings if finding.line is None], edited)
     added = added_dependencies(root, edited) if config["agent_gate"].get("new_dependencies", True) else []
     return on_lines + whole + added
 
