@@ -103,7 +103,7 @@ The plugin does its work mostly through a `Stop` hook. In the evals, the skills 
 When the agent ends a turn in which it used Edit, Write, MultiEdit, or NotebookEdit, the hook measures the repository and keeps only the findings that the turn caused:
 
 - A finding on a line, in an edited file, when that line differs from the last commit.
-- A finding with no line (a file that is too long, a file with no test, a directory with too many files), in an edited file or in a directory that holds one, when a copy of the last commit does not have it, or when the turn made it worse: a long file that grew by 20 lines or more, or a full directory that got one more file.
+- Another finding, in an edited file or in a directory that holds one, when a copy of the last commit does not have it, or when the turn made it worse. Examples: a function whose body grew past the complexity limit (the finding is on its first line, which did not change), a long file that grew by 20 lines or more, a long function that grew by 5 lines or more, or a full directory that got one more file.
 - A dependency that the turn added to a `package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`, or `go.mod` that the last commit has (rule 15.2). A new manifest is not compared.
 
 The baseline also applies. If a finding is at or above `agent_gate.block_on` (default `warn`), the hook stops the agent from ending the turn once, and gives it the findings. The agent corrects the findings that its change caused, and reports to the user the ones that it cannot correct. The hook does nothing outside a git repository, and it never blocks because of its own error.
