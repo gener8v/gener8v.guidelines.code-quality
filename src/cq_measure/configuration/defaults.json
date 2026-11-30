@@ -11,7 +11,8 @@
       "severity": "fail",
       "allow": [
         "*.config.*", "*.setup.*", "conftest.py", "manage.py", "setup.py", "noxfile.py", "fabfile.py",
-        "build.rs", "*.d.ts", "middleware.*", "instrumentation.*", "Gruntfile.js", "gulpfile.js", "Gulpfile.js"
+        "build.rs", "*.d.ts", "middleware.*", "instrumentation.*", "Gruntfile.js", "gulpfile.js", "Gulpfile.js",
+        ".*rc.js", ".*rc.cjs", ".*rc.mjs"
       ]
     },
     "dir-files": {"rule": "2.2", "warn": 12, "fail": 20},

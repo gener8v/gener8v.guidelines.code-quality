@@ -6,8 +6,11 @@ TS = """const a: any = 1;
 const b = load() as any;
 // @ts-ignore
 call(b);
-// eslint-disable-next-line no-console
-// eslint-disable-next-line no-console -- startup banner
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy payload
+// eslint-disable-next-line camelcase
+// eslint-disable-next-line no-console, no-alert
+/* eslint-disable */
 const ok: string = 'any';
 """
 
@@ -29,7 +32,7 @@ x = 1  # type: ignore[assignment]
 class TypeEscapeTest(unittest.TestCase):
     def test_typescript(self):
         found = findings_for({"a.ts": TS}, "type-escape")
-        self.assertEqual([f.line for f in found], [1, 2, 3, 5])
+        self.assertEqual([f.line for f in found], [1, 2, 3, 5, 9])
 
     def test_python(self):
         found = findings_for({"a.py": PY}, "type-escape")

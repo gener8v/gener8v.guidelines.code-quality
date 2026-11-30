@@ -7,6 +7,7 @@ import re
 
 from cq_measure.codebase import (
     JAVASCRIPT_LANGUAGES,
+    in_seed_dir,
     is_cli_entry,
     is_config_name,
     is_declaration,
@@ -51,9 +52,13 @@ def _findings(workspace, source) -> list[tuple[int, str]]:
     return []
 
 
+def _is_script(source) -> bool:
+    return is_cli_entry(source) or in_seed_dir(source.path)
+
+
 def check_debug_output(workspace, emit) -> None:
     for source in workspace.sources:
-        if is_testish(source.path) or is_config_name(source.name) or workspace.generated(source) or is_cli_entry(source):
+        if is_testish(source.path) or is_config_name(source.name) or workspace.generated(source) or _is_script(source):
             continue
         for line, label in _findings(workspace, source):
             emit.flag((source.path, line), f"Debug output `{label}`. Remove it, or use the project's logger.")

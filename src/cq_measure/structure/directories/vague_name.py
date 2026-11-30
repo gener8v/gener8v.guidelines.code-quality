@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from cq_measure.codebase import ROUTE_DIRS, has_hidden_part, is_test_file, parts_of
+from cq_measure.codebase import ROUTE_DIRS, has_hidden_part, in_migrations, is_test_file, parts_of
 
 # Junk-drawer names. None of them names a domain function. A repository
 # can add names with `vague_names` in .code-quality.json, but it cannot remove these.
@@ -49,10 +49,10 @@ def _in_route_tree(path: str) -> bool:
 def check_vague_name(workspace, emit) -> None:
     vague = VAGUE_NAMES | {name.lower() for name in workspace.config["vague_names"]}
     for path in sorted(workspace.directories):
-        if path and not has_hidden_part(path):
+        if path and not has_hidden_part(path) and not in_migrations(path + "/x"):
             _flag_vague(emit, (path, path + "/x"), "Directory", vague)
     for source in workspace.sources:
-        if not is_test_file(source.path) and not has_hidden_part(source.path):
+        if not is_test_file(source.path) and not has_hidden_part(source.path) and not in_migrations(source.path):
             _flag_vague(emit, (source.path, source.path), "File", vague)
 
 

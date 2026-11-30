@@ -21,6 +21,15 @@ class UntestedFileTest(unittest.TestCase):
         }
         self.assertEqual(findings_for(files, "untested-file"), [])
 
+    def test_misplaced_test_is_reported_once(self):
+        files = {"src/billing/invoice.py": LOGIC, "tests/billing/test_invoice.py": "from billing.invoice import total\n"}
+        self.assertEqual([f.path for f in findings_for(files, "test-colocation")], ["tests/billing/test_invoice.py"])
+        self.assertEqual(findings_for(files, "untested-file"), [])
+
+    def test_file_without_any_test_is_still_reported(self):
+        files = {"src/billing/invoice.py": LOGIC, "src/billing/cart.py": LOGIC, "tests/billing/test_invoice.py": "from billing.invoice import total\n"}
+        self.assertEqual([f.path for f in findings_for(files, "untested-file")], ["src/billing/cart.py"])
+
 
 if __name__ == "__main__":
     unittest.main()

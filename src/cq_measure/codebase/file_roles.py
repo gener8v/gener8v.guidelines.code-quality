@@ -27,7 +27,14 @@ _OTHER_TEST = re.compile(r"^(?P<a>.+?)(?:_test\.go|Tests?\.(?:java|kt|cs|swift)|
 _CONFIG_NAME = re.compile(r"(\.config\.[cm]?[jt]s$|rc\.[cm]?js$|^(setup|manage|noxfile|fabfile|conftest)\.py$)")
 _MAIN_BLOCK = re.compile(r"^if\s+__name__\s*==\s*['\"]__main__['\"]\s*:", re.M)
 _COMMENT_START = r"^\s*(?:#|//|/\*|\*|<!--|\"\"\"|''')"
-_GENERATED_MARKER = re.compile(_COMMENT_START + r".*(@generated|DO NOT EDIT|auto-?generated|Code generated)", re.I)
+_GENERATED_MARKER = re.compile(
+    _COMMENT_START + r".*(@generated|DO NOT EDIT|auto-?generated|automatically generated|should not be edited|Code generated)", re.I
+)
+_JS_MAIN_GUARD = re.compile(r"import\.meta\.url\s*===?\s*[^\n]*argv\[1\]|require\.main\s*===?\s*module")
+SEED_DIRS = frozenset({"seed", "seeds"})
+MINIFIED_AVERAGE_LINE = 300
+MINIFIED_MIN_LINES = 2
+MINIFIED_LONG_LINE = 2000
 
 
 def is_test_file(path: str) -> bool:
@@ -76,9 +83,22 @@ def in_generated_dir(path: str) -> bool:
     return any(part in GENERATED_DIRS for part in parts_of(posixpath.dirname(path)))
 
 
+def is_minified(lines: list[str]) -> bool:
+    """Return True for bundled output: very long lines on average, or one very long line."""
+    total = sum(map(len, lines))
+    if total <= MINIFIED_AVERAGE_LINE * MINIFIED_MIN_LINES:
+        return False
+    average = total / len(lines)
+    return (len(lines) >= MINIFIED_MIN_LINES and average > MINIFIED_AVERAGE_LINE) or any(
+        len(line) > MINIFIED_LONG_LINE for line in lines
+    )
+
+
 def is_generated(source) -> bool:
-    """Return True for a file in a generated directory or with a generated marker."""
-    return in_generated_dir(source.path) or generated_marker_line(source.lines) is not None
+    """Return True for a file in a generated directory, with a generated marker, or minified."""
+    if in_generated_dir(source.path) or generated_marker_line(source.lines) is not None:
+        return True
+    return is_minified(source.lines)
 
 
 def is_config_name(name: str) -> bool:
@@ -99,7 +119,18 @@ def is_cli_entry(source) -> bool:
     """Return True for `__main__.py`, a `__main__` block, a shebang, or a file in a script directory."""
     if source.name == "__main__.py" or in_script_dir(source.path):
         return True
-    return source.text.startswith("#!") or bool(_MAIN_BLOCK.search(source.text))
+    return source.text.startswith("#!") or bool(_MAIN_BLOCK.search(source.text)) or bool(_JS_MAIN_GUARD.search(source.text))
+
+
+def in_migrations(path: str) -> bool:
+    """Return True below `migrations/` or `alembic/versions/`."""
+    parts = path.split("/")
+    return "migrations" in parts or any(a == "alembic" and b == "versions" for a, b in zip(parts, parts[1:]))
+
+
+def in_seed_dir(path: str) -> bool:
+    """Return True below a `seed/` or `seeds/` directory."""
+    return any(part in SEED_DIRS for part in parts_of(posixpath.dirname(path)))
 
 
 def in_route_tree(path: str) -> bool:

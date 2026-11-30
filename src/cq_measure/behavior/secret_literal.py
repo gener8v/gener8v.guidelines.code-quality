@@ -18,10 +18,14 @@ _ASSIGNMENT = re.compile(
 )
 _NOT_SECRET_NAME = re.compile(
     r"(?i)(url|uri|endpoint|path|field|name|type|label|_id$|-id$|header|param|length|min|max|pattern|regex|hint|"
-    r"prompt|placeholder|env|file|prefix|suffix|count|expir|ttl|limit|kind|arn|tokeniz|tokens|policy|key_id|keyid)"
+    r"prompt|placeholder|env|file|prefix|suffix|count|expir|ttl|limit|kind|arn|tokeniz|tokens|policy|key_id|keyid|encoding|tiktoken)"
 )
 _PLACEHOLDER = re.compile(r"(?i)(example|sample|dummy|placeholder|changeme|your|xxxx|\*\*\*|\.\.\.|redacted|fake|test)")
-_NOT_A_VALUE = re.compile(r"^(?:[a-z_.\-]+|[A-Z_.\-]+|[$<{%].*|https?:.*|\.?/.*)$")
+_NOT_A_VALUE = re.compile(r"^(?:[a-z_.\-]+|[A-Z_.\-]+|[$<{%].*|https?:.*|\.?/.*|(?i:env\(.*))$")
+_IDENTIFIER = re.compile(r"^[A-Za-z_]+$")
+_PASSWORD_NAME = re.compile(r"pass(?:word|wd|phrase)?|pwd", re.I)
+_PEM_BODY = re.compile(r"[A-Za-z0-9+/=]")
+MIN_PEM_BODY = 100
 ASSIGNMENT_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".rb", ".java", ".kt", ".cs",
                        ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".env", ".properties", ".tf", ".sh")
 LOCK_FILES = re.compile(r"(?:^|/)(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|uv\.lock|Cargo\.lock|go\.sum)$")
@@ -40,8 +44,17 @@ def token_findings(text: str) -> list[tuple[int, str]]:
             value = match.group()
             if looks_fake(value) or (label == "API key" and not _mixed(value.rsplit("-", 1)[-1])):
                 continue
+            if label == "private key" and not _has_pem_body(text, match.end()):
+                continue
             found.append((text.count("\n", 0, match.start()) + 1, f"Possible {label} `{mask(value)}`."))
     return found
+
+
+def _has_pem_body(text: str, start: int) -> bool:
+    """Return True when at least 100 base64 characters follow the BEGIN line, before the END line."""
+    end = text.find("-----END", start)
+    body = text[start : end if end != -1 else start + 4000]
+    return len(_PEM_BODY.findall(body)) >= MIN_PEM_BODY
 
 
 def looks_fake(value: str) -> bool:
@@ -73,11 +86,25 @@ def assignment_findings(text: str) -> list[tuple[int, str]]:
 
 
 def looks_secret(name: str, value: str) -> bool:
-    """Return True for a secret-like name with a value that is not a placeholder, a word, or a path."""
+    """Return True for a secret-like name with a value that is not a placeholder, a word, or a path.
+
+    A value made only of letters and underscores is an identifier (`appRoleAssignmentRequired`),
+    except when the name is a password: a password can be letters only.
+    """
     if _NOT_SECRET_NAME.search(name) or looks_fake(value) or _NOT_A_VALUE.match(value):
         return False
-    mixed_case = any(c.isupper() for c in value) and any(c.islower() for c in value)
-    return (_mixed(value) or mixed_case) and len(set(value)) >= 4
+    if _IDENTIFIER.match(value) and not _PASSWORD_NAME.search(name):
+        return False
+    return _mixed_case(value) and len(set(value)) >= 4 and _varied(value)
+
+
+def _mixed_case(value: str) -> bool:
+    return _mixed(value) or (any(c.isupper() for c in value) and any(c.islower() for c in value))
+
+
+def _varied(value: str) -> bool:
+    """Return True for a value with a digit, or with at least 10 different characters."""
+    return any(c.isdigit() for c in value) or len(set(value)) >= 10
 
 
 def check_secret_literal(workspace, emit) -> None:

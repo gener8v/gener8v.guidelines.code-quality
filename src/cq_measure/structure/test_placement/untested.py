@@ -8,6 +8,7 @@ import re
 from cq_measure.codebase import (
     JAVASCRIPT_LANGUAGES,
     family_of,
+    in_migrations,
     is_config_name,
     is_declaration,
     is_framework_file,
@@ -17,6 +18,7 @@ from cq_measure.codebase import (
 )
 from cq_measure.structure.files import normalize
 from cq_measure.structure.functions import has_logic
+from cq_measure.structure.test_placement.colocation import reported_misplacements
 from cq_measure.structure.test_placement.subjects import subject_dirs
 
 EXEMPT_STEMS = frozenset({"__init__", "__main__", "index", "main", "conftest", "setup", "manage"})
@@ -50,15 +52,16 @@ def _exempt(workspace, source) -> bool:
         return True
     if source.stem in EXEMPT_STEMS or is_config_name(source.name) or is_framework_file(source.path):
         return True
-    if is_declaration(source.path) or ".stories." in source.name or "migrations" in source.path.split("/"):
+    if is_declaration(source.path) or ".stories." in source.name or in_migrations(source.path):
         return True
     return workspace.generated(source)
 
 
 def check_untested_file(workspace, emit) -> None:
     tested = tested_subjects(workspace)
+    misplaced = {path for _test, candidates in reported_misplacements(workspace) for path in candidates}
     for source in workspace.sources:
-        if _exempt(workspace, source) or (source.directory, normalize(source.stem)) in tested:
+        if _exempt(workspace, source) or (source.directory, normalize(source.stem)) in tested or source.path in misplaced:
             continue
         if holds_logic(workspace, source):
             emit.flag((source.path, None), f"Holds logic but has no test next to it. Add `{_test_name(source)}`.")
