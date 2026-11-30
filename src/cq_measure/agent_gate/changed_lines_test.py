@@ -2,7 +2,7 @@ import subprocess
 import unittest
 
 from cq_measure.agent_gate.changed_lines import changed_lines
-from cq_measure.testing import fixture_repo
+from cq_measure.testing import commit_all, fixture_repo
 
 
 def _git(root, *args):
@@ -12,9 +12,7 @@ def _git(root, *args):
 class ChangedLinesTest(unittest.TestCase):
     def test_lines_changed_since_the_commit(self):
         with fixture_repo({"a.py": "a = 1\nb = 2\nc = 3\n"}) as root:
-            _git(root, "init", "-q")
-            _git(root, "add", ".")
-            _git(root, "commit", "-q", "-m", "x")
+            commit_all(root)
             (root / "a.py").write_text("a = 1\nb = 20\nc = 3\nd = 4\n")
             self.assertEqual(changed_lines(root, "a.py"), {2, 4})
             (root / "new.py").write_text("x = 1\n")

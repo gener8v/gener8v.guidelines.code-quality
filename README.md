@@ -96,16 +96,30 @@ If Node.js or the `typescript` package is not available, `cq-measure` approximat
 /plugin install code-quality@gener8v-code-quality
 ```
 
+The plugin does its work mostly through a `Stop` hook. In the evals, the skills seldom load, but the hook acts at the end of each turn in which the agent edited a file.
+
+### The Stop hook
+
+When the agent ends a turn in which it used Edit, Write, MultiEdit, or NotebookEdit, the hook measures the repository and keeps only the findings that the turn caused:
+
+- A finding on a line, in an edited file, when that line differs from the last commit.
+- A finding with no line (a file that is too long, a file with no test, a directory with too many files), in an edited file or in a directory that holds one, when a copy of the last commit does not have it, or when the turn made it worse: a long file that grew by 20 lines or more, or a full directory that got one more file.
+- A dependency that the turn added to a `package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`, or `go.mod` that the last commit has (rule 15.2). A new manifest is not compared.
+
+The baseline also applies. If a finding is at or above `agent_gate.block_on` (default `warn`), the hook stops the agent from ending the turn once, and gives it the findings. The agent corrects the findings that its change caused, and reports to the user the ones that it cannot correct. The hook does nothing outside a git repository, and it never blocks because of its own error.
+
+- To block only on `fail` findings, or never, set `"agent_gate": { "block_on": "fail" }` in `.code-quality.json`.
+- To not report new dependencies, set `"agent_gate": { "new_dependencies": false }`.
+- To turn the hook off for a session, set `CQ_STOP_GATE=off`.
+- The hook needs Python 3.10 or later, or `uv`. To read `pyproject.toml` and `Cargo.toml`, it needs Python 3.11 or later.
+- On a large repository, the hook can take some seconds: it measures the repository, and a copy of the last commit when a file finding needs a comparison.
+
+### The skills
+
 | Skill | When it loads |
 |---|---|
 | `code-quality:rules` | Before the agent writes, edits, refactors, or fixes code. It gives the rules index and the questions for where new code goes. |
 | `code-quality:self-check` | Before the agent says that a task is done. It runs `cq-measure` on the changed files, reviews the judged rules against the diff, corrects findings in the agent's own lines, and reports the rest with rule numbers. |
-
-The plugin also has a `Stop` hook. When the agent ends a turn in which it used Edit, Write, MultiEdit, or NotebookEdit, the hook measures the repository and keeps the findings in the files of that turn: findings for the whole file, and line findings on lines that differ from the last commit. The baseline applies. If a finding is at or above `agent_gate.block_on` (default `fail`), the hook stops the agent from ending the turn once, and gives it the findings to correct. The hook does nothing outside a git repository, and it never blocks because of its own error.
-
-- To block on `warn` findings too, or never, set `"agent_gate": { "block_on": "warn" }` in `.code-quality.json`.
-- To turn the hook off for a session, set `CQ_STOP_GATE=off`.
-- The hook needs Python 3.10 or later, or `uv`.
 
 ## Change the limits for a repository
 

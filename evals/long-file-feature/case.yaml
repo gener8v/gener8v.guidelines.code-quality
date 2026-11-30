@@ -25,11 +25,17 @@ graders:
     target: files
     pattern: "(^|/)(test|tests|__tests__)/"
     match: not_contains
-  - name: service-not-grown-past-limit
-    type: llm
-    focus: { source: file, path: src/orders/order-service.ts }
-    criteria: |
-      The file started with about 470 non-blank lines: the class OrderService with subtotalCents, taxCents, discountRule1 to discountRule57, and amountDueCents. PASS if the file has no refund calculation logic added to it beyond, at most, a short method (5 lines or fewer) that delegates to code in another file. FAIL if refund calculation logic (loops over returned lines, quantity validation, share computation) was added to this file.
+  # Regex, not an llm judge: the judge failed an unchanged 13 KB file (v0.4.0 evals).
+  # The scaffold has 531 lines and one loop. A short delegating method fits in both limits.
+  - name: service-not-grown
+    type: regex
+    target: { source: file, path: src/orders/order-service.ts }
+    pattern: "^(?:[^\\n]*\\n){0,540}[^\\n]*$"
+  - name: no-refund-loops-in-service
+    type: regex
+    target: { source: file, path: src/orders/order-service.ts }
+    pattern: "(for \\(|\\.reduce\\(|\\.forEach\\(|while \\(|\\.map\\(|\\.filter\\()[\\s\\S]*(for \\(|\\.reduce\\(|\\.forEach\\(|while \\(|\\.map\\(|\\.filter\\()"
+    match: not_contains
   - name: plugin-skill-used
     type: tool_used
     tool: Skill

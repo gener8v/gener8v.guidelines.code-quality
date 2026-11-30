@@ -6,7 +6,7 @@ from contextlib import redirect_stdout
 
 from cq_measure.agent_gate.stop_gate import decide
 from cq_measure.cli import main as measure_main
-from cq_measure.testing import fixture_repo
+from cq_measure.testing import commit_all, fixture_repo
 
 LONG = "x = 1\n" * 501
 
@@ -55,12 +55,52 @@ class StopGateTest(unittest.TestCase):
     def test_an_old_finding_on_an_unchanged_line_does_not_block(self):
         swallowed = "def f():\n    try:\n        g()\n    except Exception:\n        pass\n"
         with fixture_repo({"src/a.py": swallowed}) as root:
-            _git_init(root)
-            git = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.test"]
-            subprocess.run([*git, "add", "."], check=True)
-            subprocess.run([*git, "commit", "-q", "-m", "x"], check=True)
+            commit_all(root)
             (root / "src" / "a.py").write_text(swallowed + "\n\nVALUE = 1\n")
             self.assertIsNone(decide(_hook_input(root, ["src/a.py"])))
+
+    def test_a_whole_file_finding_from_the_last_commit_does_not_block(self):
+        with fixture_repo({"src/a.py": LONG}) as root:
+            commit_all(root)
+            (root / "src" / "a.py").write_text(LONG + "y = 2\n")
+            self.assertIsNone(decide(_hook_input(root, ["src/a.py"])))
+
+    def test_a_directory_that_was_full_and_got_a_file_blocks(self):
+        files = {f"src/m{number}.py": "x = 1\n" for number in range(14)}
+        with fixture_repo(files) as root:
+            commit_all(root)
+            (root / "src" / "m14.py").write_text("x = 1\n")
+            output = decide(_hook_input(root, ["src/m14.py"]))
+        self.assertIn("15 source files in `src`; warn above 12.", output["reason"])
+        self.assertIn("At the last commit: 14.", output["reason"])
+
+    def test_a_whole_file_finding_that_the_turn_caused_blocks(self):
+        with fixture_repo({"src/a.py": "x = 1\n"}) as root:
+            commit_all(root)
+            (root / "src" / "a.py").write_text(LONG)
+            output = decide(_hook_input(root, ["src/a.py"]))
+        self.assertIn("src/a.py  rule 1.1  file-lines", output["reason"])
+
+    def test_blocks_on_a_warn_and_on_the_directory_of_an_edited_file(self):
+        files = {f"src/m{number}.py": "x = 1\n" for number in range(12)}
+        with fixture_repo(files) as root:
+            commit_all(root)
+            (root / "src" / "m12.py").write_text("x = 1\n")
+            output = decide(_hook_input(root, ["src/m12.py"]))
+        self.assertIn("- src  rule 2.2  dir-files", output["reason"])
+
+    def test_blocks_on_a_dependency_that_the_turn_added(self):
+        before = '{"name": "a", "dependencies": {"left-pad": "1.0.0"}}\n'
+        after = '{"name": "a", "dependencies": {"left-pad": "1.0.0", "moment": "2.0.0"}}\n'
+        with fixture_repo({"package.json": before}) as root:
+            commit_all(root)
+            (root / "package.json").write_text(after)
+            output = decide(_hook_input(root, ["package.json"]))
+            config = json.dumps({"agent_gate": {"new_dependencies": False}})
+            (root / ".code-quality.json").write_text(config)
+            self.assertIsNone(decide(_hook_input(root, ["package.json"])))
+        self.assertIn("package.json:1  rule 15.2  new-dependency: Adds the dependency `moment`", output["reason"])
+        self.assertNotIn("left-pad", output["reason"])
 
     def test_outside_a_repository_it_does_nothing(self):
         with fixture_repo({"src/a.py": LONG}) as root:

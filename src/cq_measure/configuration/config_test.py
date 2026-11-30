@@ -26,14 +26,20 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(config["public_symbols"], ["api"])
 
     def test_rejects_bad_json_and_unknown_ids(self):
-        for text in ("{", '{"checks": {"no-such-check": {}}}', '{"colour": 1}', "[]"):
+        for text in (
+            "{",
+            '{"checks": {"no-such-check": {}}}',
+            '{"colour": 1}',
+            "[]",
+            '{"agent_gate": {"block_on": "info"}}',
+            '{"agent_gate": {"new_dependencies": "yes"}}',
+        ):
             with fixture_repo({".code-quality.json": text}) as root:
                 with self.assertRaises(ConfigError):
                     load_config(root)
 
     def test_deep_merge_replaces_lists(self):
         self.assertEqual(deep_merge({"a": {"b": 1, "c": [1]}}, {"a": {"c": [2]}}), {"a": {"b": 1, "c": [2]}})
-
 
     def test_every_measured_rule_has_a_title_and_a_link(self):
         rules = load_rules()
