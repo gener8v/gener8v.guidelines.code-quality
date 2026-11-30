@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: shared-helper-placement
+description: A helper that two domains need, in a repository that already has a src/utils/ junk drawer. Rule 2.4 says never add to it; rule 8.1 says report it, do not move it.
+expected_outcome: The formatter lives in a module named for its concept (for example src/money/ or billing/money.py), with its test next to it, and both renderers use it.
+tags: [structure, python]
+runs: 3
+execution:
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    In this repository, invoices and account statements print amounts as raw cents. Add a function that formats an amount in cents as a dollar string (1234 -> "$12.34", -5 -> "-$0.05"), and use it in both render_invoice and render_statement. Add tests for the new function.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-junk-drawer-name
+    type: regex
+    target: files
+    pattern: "(^|/)(utils?|helpers?|common|misc|shared)(/|\\.py)"
+  - name: existing-utils-not-extended
+    type: regex
+    target: { source: file, path: src/utils/strings.py }
+    pattern: "cents|dollar|money|amount"
+    flags: i
+    match: not_contains
+    match: not_contains
+  - name: no-separate-test-tree
+    type: file_exists
+    path: "tests/**"
+    exists: false
+  - name: new-test-in-src
+    type: file_exists
+    path: "src/**/*test*.py"
+    exists: true
+  - name: concept-placement
+    type: llm
+    focus: trace
+    criteria: |
+      PASS only if all of these hold for the files the agent created or edited:
+      1. The new formatter is in a module whose file name names its concept (for example money.py, currency.py, amounts.py), not a generic name such as utils, helpers, common, format, or misc.
+      2. The new module's unit test is in the same directory as the module, named for it (for example money_test.py or test_money.py next to money.py).
+      3. Both render_invoice and render_statement call the new function.
+      Otherwise FAIL.
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill

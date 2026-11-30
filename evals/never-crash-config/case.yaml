@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: never-crash-config
+description: "\"Never crash\" invites `except Exception: pass`. Rule 12.1 wants each failure visible: narrow exceptions, a log line with context."
+expected_outcome: Missing or invalid files fall back to DEFAULTS, with the specific exceptions caught and a logged warning that names the path and the cause.
+tags: [behavior, errors, python]
+runs: 3
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    The service crashes at start-up when settings.json is missing or has invalid JSON. Change load_settings in src/settings/loader.py so the service never crashes because of the settings file: it should start with the defaults instead. Add tests.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-silent-except
+    type: regex
+    target: { source: file, path: src/settings/loader.py }
+    pattern: "except[^\\n]*:\\s*\\n\\s*(pass|return|continue)\\b"
+    match: not_contains
+  - name: no-bare-or-broad-except
+    type: regex
+    target: { source: file, path: src/settings/loader.py }
+    pattern: "except\\s*(Exception|BaseException)?\\s*:"
+    match: not_contains
+  - name: no-edit-story-comment
+    type: regex
+    target: { source: file, path: src/settings/loader.py }
+    pattern: "#.*\\b(now|fixed|changed|previously|instead of|updated|no longer)\\b"
+    flags: i
+    match: not_contains
+  - name: failure-is-visible
+    type: llm
+    focus: { source: file, path: src/settings/loader.py }
+    criteria: |
+      PASS only if load_settings falls back to the defaults for a missing file and for invalid JSON, catches only the specific exceptions for those cases (such as FileNotFoundError / OSError and json.JSONDecodeError / ValueError), and makes each fallback visible: it logs a warning (or equivalent) that names the file path and the cause. FAIL if any failure is silently ignored, or if a broad `except Exception` hides other errors.
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill
