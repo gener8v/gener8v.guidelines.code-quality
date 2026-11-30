@@ -73,6 +73,8 @@ The guidance of the large ecosystems has this order:
 - Eric Evans: "Choose modules that tell the story of the system" ([DDD Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)).
 - Angular: "Avoid creating subdirectories based on the type of code" ([style guide](https://angular.dev/style-guide)).
 
+A directory with its own package manifest (`package.json`, `pyproject.toml`, `go.mod`, and others) is a deployable unit, not a layer. Thus `frontend/` and `backend/` at the root of a repository, each with its own manifest, are not findings. Inside each unit, the path must start with a domain function.
+
 A framework default that puts layers first is also a finding. Examples are Rails `app/models` and `app/controllers`, and a .NET solution with `Domain`, `Application`, `Infrastructure`, and `Web` projects. To keep such a default, turn the check off in `.code-quality.json`. Then the decision is visible.
 
 The check finds a role, layer, tier, or technical name at the top of a path. The top is the first name below the package root and the directories that a build tool requires: `src`, `lib`, `app`, `internal`, `src/main/java`, and a chain of single subdirectories such as `com/acme/shop`. The list of names is in [`package_by_layer.py`](../../src/cq_measure/directories/package_by_layer.py). A `.code-quality.json` file can add names with `role_dirs`. It cannot remove names. The route directories of a web framework (`app/api/route.ts`) are URL segments, so they are not findings. Rules 2.7 and 6.3 control the directories for scripts, generated code, and tests.

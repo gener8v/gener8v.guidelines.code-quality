@@ -29,7 +29,7 @@ def measure_javascript(scan: Scan, lines: list[str]) -> list[FunctionMeasure]:
     pairs = match_brackets(scan.code)
     functions = find_functions(scan, pairs)
     children = child_functions(functions)
-    measurer = _Measurer(scan, pairs, lines)
+    measurer = _Measurer(scan, pairs, code_lines(scan, lines))
     return [measurer.measure(function, [functions[i] for i in children[index]]) for index, function in enumerate(functions)]
 
 
@@ -119,6 +119,12 @@ def _skip_space_back(code: str, index: int) -> int:
     while index >= 0 and code[index].isspace():
         index -= 1
     return index
+
+
+def code_lines(scan: Scan, lines: list[str]) -> list[str]:
+    """Return the lines with comments blanked, and a JSX comment container `{/* ... */}` blanked too."""
+    blanked = scan.code.split("\n")
+    return ["" if "/*" in original and code.replace(" ", "") == "{}" else code for code, original in zip(blanked, lines)]
 
 
 def _body_lines(lines: list[str], first: int, last: int) -> int:

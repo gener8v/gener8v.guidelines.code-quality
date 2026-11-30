@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from cq_measure.testing import findings_for
 
@@ -25,6 +26,14 @@ class FunctionLinesTest(unittest.TestCase):
         found = findings_for({"it.test.ts": f"it('x', () => {{\n{body}}});\n"}, "function-lines")
         self.assertEqual([f.severity for f in found], ["warn"])
 
+
+    def test_comment_only_lines_do_not_count(self):
+        comments = "".join(f"    # step {i}\n" for i in range(50))
+        python = "def f():\n" + comments + "    return 1\n"
+        self.assertEqual(findings_for({"src/a.py": python}, "function-lines"), [])
+        script = "export function f() {\n" + comments.replace("#", "//") + "  /* a\n     b */\n  return 1;\n}\n"
+        with patch.dict("os.environ", {"CQ_TYPESCRIPT": "off"}):
+            self.assertEqual(findings_for({"src/a.ts": script}, "function-lines"), [])
 
 if __name__ == "__main__":
     unittest.main()

@@ -100,5 +100,8 @@ def _deep_message(path: str, record, entries: dict[str, str]) -> str | None:
     if directory and path.endswith(".py") and names_the_package(record, directory):
         return None
     if directory:
-        return f"`{record.specifier}` reaches past the entry point of `{directory}/`. Import from `{entries[directory]}` instead."
+        return (
+            f"`{record.specifier}` reaches past the entry point of `{directory}/`. "
+            f"Export the name from `{entries[directory]}` if it does not export it yet, then import it from there."
+        )
     return None

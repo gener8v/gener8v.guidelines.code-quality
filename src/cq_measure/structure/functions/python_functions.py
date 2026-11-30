@@ -33,11 +33,11 @@ def _measure(node, lines: list[str]) -> FunctionMeasure:
 
 
 def body_lines(node, lines: list[str]) -> int:
-    """Count the non-blank lines of the body, without the docstring."""
+    """Count the lines of the body that hold code: not blank, not only a comment, not the docstring."""
     body = node.body[1:] if _has_docstring(node) else node.body
     if not body:
         return 0
-    return sum(1 for line in lines[body[0].lineno - 1 : node.end_lineno] if line.strip())
+    return sum(1 for line in lines[body[0].lineno - 1 : node.end_lineno] if line.strip() and not line.lstrip().startswith("#"))
 
 
 def _has_docstring(node) -> bool:

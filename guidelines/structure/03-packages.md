@@ -17,6 +17,8 @@ TypeScript and JavaScript: the check finds an import of a file inside a director
 Bad: `import { roundCents } from "../billing/internal/rounding";`, `from billing.rounding import round_cents`
 Good: `import { roundCents } from "../billing";`, `from billing import round_cents`
 
+If the entry point does not export the name yet, export it there. Then import it through the entry point. When the package does not mean to share the name, the import is a sign that the code belongs inside the package, or that the package boundary is in the wrong place.
+
 ### 3.3 Do not climb more than two levels in a relative import
 
 **Measure:** `relative-climb` — warn above 2, fail above 3.
