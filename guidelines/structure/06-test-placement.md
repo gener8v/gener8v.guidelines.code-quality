@@ -19,7 +19,7 @@ The check finds a unit test whose subject is in a different directory: for examp
 
 **Measure:** `test-name` — warn.
 
-The check finds a test file with no source file of the matching name in the same directory. `invoice_test.py` tests `invoice.py`. A test file named `test_misc.py` or `helpers.test.ts` tests nothing in particular, and nobody knows when to run it.
+The check finds a test file with no source file of the matching name in the same directory. `invoice_test.py` tests `invoice.py`. A test file named `test_misc.py` or `helpers.test.ts` tests nothing in particular, and nobody knows when to run it. A test whose name says that it is an integration test is cross-cutting, like a test in an `integration/` directory: `ledger.db.test.ts`, `orders.e2e.test.ts`, `orders_integration_test.py`, `test_checkout_e2e.py`.
 
 ### 6.3 Keep only cross-cutting tests in a top-level test directory
 

@@ -20,5 +20,12 @@ class OneConceptTest(unittest.TestCase):
         self.assertEqual(findings_for({"header.tsx": "export function Header() { return null; }\n"}, "one-concept"), [])
 
 
+    def test_exception_families_and_compound_parts_are_one_concept(self):
+        errors = "export class NotFoundError extends Error {}\nexport class ConflictError extends Error {}\n"
+        compound = "export function Checklist() { return null; }\nexport function ChecklistItem() { return null; }\n"
+        two = "export class Invoice {}\nexport class Customer {}\n"
+        found = findings_for({"src/faults.ts": errors, "src/checklist.tsx": compound, "src/billing.ts": two}, "one-concept")
+        self.assertEqual([f.path for f in found], ["src/billing.ts"])
+
 if __name__ == "__main__":
     unittest.main()

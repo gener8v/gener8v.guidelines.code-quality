@@ -13,5 +13,12 @@ class TestNameTest(unittest.TestCase):
         self.assertEqual(findings_for(files, "test-name"), [])
 
 
+    def test_integration_named_tests_need_no_subject(self):
+        files = {
+            "src/ledger/gl-lands.db.test.ts": "", "src/orders/orders_integration_test.py": "",
+            "src/orders/test_checkout_e2e.py": "", "src/orders/ghost.test.ts": "",
+        }
+        self.assertEqual([f.path for f in findings_for(files, "test-name")], ["src/orders/ghost.test.ts"])
+
 if __name__ == "__main__":
     unittest.main()

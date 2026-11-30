@@ -18,7 +18,7 @@ The check finds a source file that no other file imports, and that is not an ent
 
 **Measure:** `unused-symbol` — warn.
 
-The check finds an exported or top-level name that no other file in the repository mentions. Libraries that publish names for other repositories can list those names in `.code-quality.json`. Git keeps the history. You do not need to keep old code "just in case".
+The check finds an exported or top-level name that no other file in the repository mentions. Libraries that publish names for other repositories can list those names in `.code-quality.json`. The check does not report the exports of an ORM schema file in TypeScript or JavaScript (`schema.ts`, `invoice.schema.ts`, or a file in a `schema/` directory), because the migration tool reads them. Git keeps the history. You do not need to keep old code "just in case".
 
 ### 7.4 Do not leave commented-out code
 

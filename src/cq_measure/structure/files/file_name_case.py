@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from cq_measure.codebase import is_framework_file, is_test_file
+from cq_measure.codebase import family_of, is_framework_file, is_test_file
 from cq_measure.structure.files.file_name_parts import core_name
 
 CASES = {
@@ -29,7 +29,12 @@ def name_parts(core: str) -> list[str]:
     return [part for part in parts if part and part.lower() not in _SKIPPED_PARTS]
 
 
+_HOOK_NAME = re.compile(r"^use[A-Z][A-Za-z0-9]*$")
+
+
 def _skip_case(source, core: str) -> bool:
+    if family_of(source.language) == "javascript" and _HOOK_NAME.match(core):
+        return True  # A React hook file is named for its hook: `useAuth.ts` (rule 1.3).
     if core in STANDARD_STEMS or is_framework_file(source.path) or source.name.startswith("."):
         return True
     return any(char in core for char in "[]()$+@") or core.startswith("__")
