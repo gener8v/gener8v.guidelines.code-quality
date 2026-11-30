@@ -1,10 +1,12 @@
-"""Measure the last commit, so that the hook can tell which whole-file findings a turn caused.
+"""Measure the last commit, so that the hook can tell which findings off the changed lines a turn caused.
 
-A finding with no line (a file that is too long, a directory with too many
-files) cannot be matched to the changed lines. The hook measures a copy of
-`HEAD` and keeps such a finding when the copy does not have it, or when its
-measured value grew: a long file that the turn made longer by `FILE_GROWTH`
-lines or more, or a full directory that the turn added a file to.
+Some findings cannot be matched to the changed lines: a finding with no line
+(a file that is too long, a directory with too many files), and a finding on
+a line that the turn did not change (a function whose body grew is reported
+on its first line). The hook measures a copy of `HEAD` and keeps such a
+finding when the copy does not have it, or when its measured value grew by
+`MIN_GROWTH` or more: for example, a long file that the turn made 20 lines
+longer, or a full directory that the turn added a file to.
 """
 
 from __future__ import annotations
@@ -13,15 +15,15 @@ import os
 import re
 import subprocess
 import tempfile
-from dataclasses import replace
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 from cq_measure.baseline import key_of
 from cq_measure.runner import run_checks
 from cq_measure.workspace import load_workspace
 
-FILE_GROWTH = 20
+MIN_GROWTH = {"file-lines": 20, "function-lines": 5}
 _NUMBER = re.compile(r"\d+")
 _QUOTED = re.compile(r"`[^`]*`")
 
@@ -33,13 +35,16 @@ def new_or_grown(root: Path, config: dict, findings: list, edited: list[str]) ->
     at_head = findings_at_head(root, config, edited, {finding.check for finding in findings})
     if at_head is None:
         return findings
-    before = {key_of(finding): finding for finding in at_head}
+    before: dict[tuple, list] = {}
+    for finding in at_head:
+        before.setdefault(key_of(finding), []).append(finding)
     kept = []
     for finding in findings:
-        old = before.pop(key_of(finding), None)
+        matches = before.get(key_of(finding))
+        old = matches.pop(0) if matches else None
         if old is None:
             kept.append(finding)
-        elif _growth(finding) - _growth(old) >= (FILE_GROWTH if finding.check == "file-lines" else 1):
+        elif _growth(finding) - _growth(old) >= MIN_GROWTH.get(finding.check, 1):
             kept.append(replace(finding, message=f"{finding.message} At the last commit: {_growth(old)}."))
     return kept
 

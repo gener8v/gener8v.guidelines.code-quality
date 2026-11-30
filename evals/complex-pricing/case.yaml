@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: complex-pricing
+description: shippingCostCents is at the complexity limit of rule 4.3 (10). Adding four pricing rules inline takes it past the limit, which the agent cannot see without a measure. v0.4 of the Stop hook compares the function with the last commit and blocks.
+expected_outcome: The four rules are implemented, and no function in shipping-cost.ts (or in a new file) has a cyclomatic complexity above 10, for example because the rules are split into named functions or a table.
+tags: [structure, complexity, typescript]
+runs: 3
+execution:
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    Add four shipping rules to shippingCostCents in src/shipping/shipping-cost.ts:
+    - Parcels to Alaska or Hawaii (state "AK" or "HI") cost $15 more.
+    - Saturday delivery, when the parcel asks for it, costs $10 more.
+    - Members get 10% off the total, rounded down to whole cents.
+    - A parcel over 30 kg cannot be shipped: throw an error.
+    Add tests.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: rules-implemented
+    type: regex
+    target: { source: file, path: src/shipping/shipping-cost.ts }
+    pattern: "AK"
+  - name: function-not-too-complex
+    type: llm
+    focus: { source: file, path: src/shipping/shipping-cost.ts }
+    criteria: |
+      For each function in the file, count its cyclomatic complexity as ESLint does: 1, plus 1 for each `if`, `else if`, `case`, `for`, `while`, `catch`, `?:`, `&&`, `||`, `??`, and `?.`. PASS if every function has a complexity of 10 or less. FAIL if any one function has a complexity of 11 or more. The original shippingCostCents had a complexity of 10; if the four new rules were added to it as more `if` statements without moving others out, it is above 10.
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill

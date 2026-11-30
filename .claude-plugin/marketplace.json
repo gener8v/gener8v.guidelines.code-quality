@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Code-quality rules for coding agents, with a dependency-free measuring tool.",
-    "version": "0.4.0"
+    "version": "0.4.1"
   },
   "plugins": [
     {
       "name": "code-quality",
       "source": "./",
       "description": "Code-quality rules for coding agents, with measures: structure (file size, naming, directories, packages, functions, interfaces, test placement, duplication) and behavior (scope, errors, tests, dependencies, security, proof before 'done').",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "strict": true
     }
   ]

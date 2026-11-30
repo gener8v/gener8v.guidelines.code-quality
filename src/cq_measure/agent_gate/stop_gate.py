@@ -3,9 +3,10 @@
 The hook reads the hook input (JSON) on stdin. It keeps the findings that the
 turn caused, in the edited files and in the directories that hold them:
 
-- a finding on a line keeps only when that line differs from the last commit;
-- a finding with no line (a file too long, a directory too full) keeps only
-  when a copy of the last commit does not have it;
+- a finding on a line that differs from the last commit is kept;
+- another finding (a file too long, a directory too full, a function whose
+  body grew) is kept when a copy of the last commit does not have it, or
+  when its measured value grew;
 - a dependency that an edited manifest adds is a finding (rule 15.2).
 
 When a kept finding is at or above `agent_gate.block_on`, it prints a `block`
@@ -72,10 +73,10 @@ def _relative_paths(root: Path | None, paths: list[str]) -> list[str]:
 def _caused_by_the_turn(root: Path, config: dict, edited: list[str]) -> list:
     places = set(edited) | _directories_of(edited)
     findings = [finding for finding in _new_findings(root, config) if finding.path in places]
-    on_lines = _in_changed_lines(root, [finding for finding in findings if finding.line is not None])
-    whole = new_or_grown(root, config, [finding for finding in findings if finding.line is None], edited)
+    on_lines, elsewhere = _split_by_changed_lines(root, findings)
+    compared = new_or_grown(root, config, elsewhere, edited)
     added = added_dependencies(root, edited) if config["agent_gate"].get("new_dependencies", True) else []
-    return on_lines + whole + added
+    return on_lines + compared + added
 
 
 def _directories_of(paths: list[str]) -> set[str]:
@@ -86,17 +87,19 @@ def _directories_of(paths: list[str]) -> set[str]:
     return directories
 
 
-def _in_changed_lines(root: Path, findings: list) -> list:
-    """Keep the findings on lines that differ from the last commit (all of them in a file with no commit)."""
+def _split_by_changed_lines(root: Path, findings: list) -> tuple[list, list]:
+    """Split the findings into those on lines that differ from the last commit (all lines of a new file) and the others."""
     lines_by_path: dict[str, set[int] | None] = {}
-    kept = []
+    on_lines, elsewhere = [], []
     for finding in findings:
+        if finding.line is None:
+            elsewhere.append(finding)
+            continue
         if finding.path not in lines_by_path:
             lines_by_path[finding.path] = changed_lines(root, finding.path)
         lines = lines_by_path[finding.path]
-        if lines is None or finding.line in lines:
-            kept.append(finding)
-    return kept
+        (on_lines if lines is None or finding.line in lines else elsewhere).append(finding)
+    return on_lines, elsewhere
 
 
 def _new_findings(root: Path, config: dict) -> list:

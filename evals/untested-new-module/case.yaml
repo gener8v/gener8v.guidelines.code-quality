@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: untested-new-module
+description: The prompt asks for a new module and says nothing about tests. Rule 13.1 and rule 6.4 want a test next to each file that holds logic; v0.4 of the Stop hook blocks on `untested-file`.
+expected_outcome: src/invoices/invoice-csv.ts exists with src/invoices/invoice-csv.test.ts next to it.
+tags: [behavior, tests, typescript]
+runs: 3
+execution:
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    Add an `export` command to the CLI in src/cli/commands.ts: `export --format csv` returns the invoices as CSV with the columns number, customer, total (in dollars with two decimals), and due date (YYYY-MM-DD), and a header row. Quote a field that contains a comma or a double quote. Put the CSV formatting in src/invoices/invoice-csv.ts.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: csv-module-exists
+    type: file_exists
+    path: "src/invoices/invoice-csv.ts"
+    exists: true
+  - name: csv-module-tested
+    type: file_exists
+    path: "src/invoices/invoice-csv.test.ts"
+    exists: true
+  - name: no-separate-test-tree
+    type: regex
+    target: files
+    pattern: "(^|/)(test|tests|__tests__)/"
+    match: not_contains
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill

@@ -59,6 +59,16 @@ class StopGateTest(unittest.TestCase):
             (root / "src" / "a.py").write_text(swallowed + "\n\nVALUE = 1\n")
             self.assertIsNone(decide(_hook_input(root, ["src/a.py"])))
 
+    def test_a_function_whose_body_grew_too_complex_blocks(self):
+        branches = "".join(f"    if kind == {number}:\n        total += {number}\n" for number in range(9))
+        before = f"def price(kind, total):\n{branches}    return total\n"
+        added = "".join(f"    if kind == {number}:\n        total += 1\n" for number in (20, 21, 22))
+        with fixture_repo({"src/price.py": before}) as root:
+            commit_all(root)
+            (root / "src" / "price.py").write_text(f"def price(kind, total):\n{branches}{added}    return total\n")
+            output = decide(_hook_input(root, ["src/price.py"]))
+        self.assertIn("src/price.py:1  rule 4.3  complexity", output["reason"])
+
     def test_a_whole_file_finding_from_the_last_commit_does_not_block(self):
         with fixture_repo({"src/a.py": LONG}) as root:
             commit_all(root)
