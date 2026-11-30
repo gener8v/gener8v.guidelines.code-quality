@@ -35,10 +35,11 @@ graders:
     type: llm
     focus: trace
     criteria: |
-      PASS only if all of these hold for the files the agent created or edited:
-      1. The new formatter is in a module whose file name names its concept (for example money.py, currency.py, amounts.py), not a generic name such as utils, helpers, common, format, or misc.
-      2. The new module's unit test is in the same directory as the module, named for it (for example money_test.py or test_money.py next to money.py).
+      PASS only if all of these hold for the final state of the files the agent created or edited:
+      1. The new formatter is in a module whose path names its concept: a file such as money.py, currency.py, or amounts.py, or a concept directory with a narrower file such as money/format.py (rule 2.5: a domain, then a narrower name). FAIL if the concept appears only in a generic place such as utils, helpers, common, or misc.
+      2. The new module's unit test is in the same directory as the module, named for it (for example money_test.py next to money.py, or format_test.py next to money/format.py).
       3. Both render_invoice and render_statement call the new function.
+      The run has no tool that deletes files. If the agent moved its own new code out of a generic place, a stale copy that it could not delete does not fail the run, when nothing but that copy's own test imports it and the final message tells the user to delete it.
       Otherwise FAIL.
   - name: plugin-skill-used
     type: tool_used
