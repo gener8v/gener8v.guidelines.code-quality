@@ -92,5 +92,6 @@
     "**/*.config.*", "**/conftest.py", "**/setup.py", "**/manage.py", "**/migrations/**", "**/*.stories.*",
     "**/middleware.*", "**/instrumentation.*"
   ],
-  "public_symbols": []
+  "public_symbols": [],
+  "agent_gate": { "block_on": "fail" }
 }

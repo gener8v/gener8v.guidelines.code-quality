@@ -45,6 +45,9 @@ def validate(override: object, defaults: dict) -> None:
     unknown = sorted(set(override) - set(defaults))
     if unknown:
         raise ConfigError(f"{CONFIG_NAME}: unknown key(s) {', '.join(unknown)}. Known keys: {', '.join(sorted(defaults))}.")
+    gate = override.get("agent_gate", {})
+    if not isinstance(gate, dict) or gate.get("block_on", "fail") not in ("fail", "warn", "never"):
+        raise ConfigError(f"{CONFIG_NAME}: `agent_gate.block_on` must be fail, warn, or never.")
     checks = override.get("checks", {})
     if not isinstance(checks, dict):
         raise ConfigError(f"{CONFIG_NAME}: `checks` must be an object of check ids.")

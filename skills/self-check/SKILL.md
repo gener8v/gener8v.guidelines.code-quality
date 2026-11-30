@@ -15,6 +15,8 @@ Measure the change, review what the tool cannot measure, correct what is yours t
 
 ## 2. Run the measuring tool
 
+If the `Stop` hook of this plugin blocked your turn with cq-measure findings, start at step 4 with those findings. Then do steps 3 and 5.
+
 The plugin root is two directories above the directory of this skill. Run from the root of the repository that you measure:
 
 ```
