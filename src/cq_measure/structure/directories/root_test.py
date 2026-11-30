@@ -24,6 +24,10 @@ class RootSourceTest(unittest.TestCase):
         files = {"vite.config.ts": "", "conftest.py": "", "setup.py": "", "main.go": "", "deploy.sh": "", "src/app.py": ""}
         self.assertEqual(findings_for(files, "root-source"), [])
 
+    def test_runtime_configuration_files_are_allowed(self):
+        files = {".eslintrc.js": "", ".prettierrc.cjs": "", ".babelrc.mjs": "", "rc.js": ""}
+        self.assertEqual([f.path for f in findings_for(files, "root-source")], ["rc.js"])
+
 
 if __name__ == "__main__":
     unittest.main()
