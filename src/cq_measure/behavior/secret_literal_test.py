@@ -6,14 +6,15 @@ from cq_measure.testing import findings_for
 AWS = "AKIA" + "Q3EXAMPLF7ZZTOPQ"
 GITHUB = "ghp_" + "a1B2" * 9
 PEM = "-----BEGIN " + "RSA PRIVATE KEY-----"
+PEM_BODY = "MIIEowIBAAKCAQEAu1SU1LfVLPHCozMxH2Mo4lgOEePzNm0tRgeLezV6ffAt0gun" * 3 + "\n"
 OPENAI = "sk-" + "proj-" + "Ab3dE6gH9jK2mN5pQ8sT1v"
 
 
 class SecretLiteralTest(unittest.TestCase):
     def test_token_formats_are_masked(self):
-        text = f'aws = "{AWS}"\ngh = "{GITHUB}"\n{PEM}\nkey = "{OPENAI}"\n'
+        text = f'aws = "{AWS}"\ngh = "{GITHUB}"\n{PEM}\n{PEM_BODY}key = "{OPENAI}"\n'
         found = findings_for({"config.py": text}, "secret-literal")
-        self.assertEqual([f.line for f in found], [1, 2, 3, 4])
+        self.assertEqual([f.line for f in found], [1, 2, 3, 5])
         self.assertTrue(all(f.severity == "fail" for f in found))
         self.assertNotIn(AWS, found[0].message)
         self.assertIn("AKIA****", found[0].message)
@@ -31,6 +32,25 @@ class SecretLiteralTest(unittest.TestCase):
         )
         self.assertEqual(findings_for({"settings.py": text}, "secret-literal"), [])
         self.assertEqual(mask("abcdefgh"), "abcd****")
+
+    def test_identifiers_and_env_references_are_not_values(self):
+        text = 'secret_key = "env(SECRET_VALUE)"\nsecret = "appRoleAssignmentRequired"\n'
+        self.assertEqual(findings_for({"settings.py": text}, "secret-literal"), [])
+
+    def test_real_looking_keys_are_still_found(self):
+        text = 'stripe_secret = "' + "sk_live_" + '51HxQ7aZk9LmPw3vB"\naws = "' + AWS + '"\n'
+        self.assertEqual([f.line for f in findings_for({"pay.ts": text}, "secret-literal")], [1, 2])
+
+    def test_comment_lines_are_skipped(self):
+        text = '# password = "hunter2Hunter"\n  // api_key: "zX9qLm22pQ"\n-- secret = "zX9qLm22pQ"\n'
+        self.assertEqual(findings_for({"settings.py": text}, "secret-literal"), [])
+
+    def test_pem_needs_a_body(self):
+        self.assertEqual(findings_for({"notes.md": PEM + "\n"}, "secret-literal"), [])
+        self.assertEqual(findings_for({"check.py": f'HEADER = "{PEM}"\n'}, "secret-literal"), [])
+
+    def test_token_scan_skips_test_files(self):
+        self.assertEqual(findings_for({"config_test.py": f'aws = "{AWS}"\n'}, "secret-literal"), [])
 
 
 if __name__ == "__main__":

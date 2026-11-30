@@ -21,7 +21,11 @@ _NOT_SECRET_NAME = re.compile(
     r"prompt|placeholder|env|file|prefix|suffix|count|expir|ttl|limit|kind|arn|tokeniz|tokens|policy|key_id|keyid)"
 )
 _PLACEHOLDER = re.compile(r"(?i)(example|sample|dummy|placeholder|changeme|your|xxxx|\*\*\*|\.\.\.|redacted|fake|test)")
-_NOT_A_VALUE = re.compile(r"^(?:[a-z_.\-]+|[A-Z_.\-]+|[$<{%].*|https?:.*|\.?/.*)$")
+_NOT_A_VALUE = re.compile(r"^(?:[a-z_.\-]+|[A-Z_.\-]+|[$<{%].*|https?:.*|\.?/.*|(?i:env\(.*))$")
+_IDENTIFIER = re.compile(r"^[A-Za-z_]+$")
+_COMMENT_LINE = re.compile(r"^\s*(?:#|//|--|;)")
+_PEM_BODY = re.compile(r"[A-Za-z0-9+/=]")
+MIN_PEM_BODY = 100
 ASSIGNMENT_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".rb", ".java", ".kt", ".cs",
                        ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".env", ".properties", ".tf", ".sh")
 LOCK_FILES = re.compile(r"(?:^|/)(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|uv\.lock|Cargo\.lock|go\.sum)$")
@@ -40,8 +44,17 @@ def token_findings(text: str) -> list[tuple[int, str]]:
             value = match.group()
             if looks_fake(value) or (label == "API key" and not _mixed(value.rsplit("-", 1)[-1])):
                 continue
+            if label == "private key" and not _has_pem_body(text, match.end()):
+                continue
             found.append((text.count("\n", 0, match.start()) + 1, f"Possible {label} `{mask(value)}`."))
     return found
+
+
+def _has_pem_body(text: str, start: int) -> bool:
+    """Return True when at least 100 base64 characters follow the BEGIN line, before the END line."""
+    end = text.find("-----END", start)
+    body = text[start : end if end != -1 else start + 4000]
+    return len(_PEM_BODY.findall(body)) >= MIN_PEM_BODY
 
 
 def looks_fake(value: str) -> bool:
@@ -65,8 +78,12 @@ def _mixed(value: str) -> bool:
 def assignment_findings(text: str) -> list[tuple[int, str]]:
     """Return (line, message) for `password = "..."` style literals that look like real values."""
     found = []
+    lines = text.split("\n")
     for match in _ASSIGNMENT.finditer(text):
         name, value = match.group(1), match.group(3)
+        line = text.count("\n", 0, match.start())
+        if _COMMENT_LINE.match(lines[line]):
+            continue
         if looks_secret(name, value):
             found.append((text.count("\n", 0, match.start()) + 1, f"`{name}` is set to the literal `{mask(value)}`."))
     return found
@@ -74,10 +91,11 @@ def assignment_findings(text: str) -> list[tuple[int, str]]:
 
 def looks_secret(name: str, value: str) -> bool:
     """Return True for a secret-like name with a value that is not a placeholder, a word, or a path."""
-    if _NOT_SECRET_NAME.search(name) or looks_fake(value) or _NOT_A_VALUE.match(value):
+    if _NOT_SECRET_NAME.search(name) or looks_fake(value) or _NOT_A_VALUE.match(value) or _IDENTIFIER.match(value):
         return False
     mixed_case = any(c.isupper() for c in value) and any(c.islower() for c in value)
-    return (_mixed(value) or mixed_case) and len(set(value)) >= 4
+    varied = any(c.isdigit() for c in value) or len(set(value)) >= 10
+    return (_mixed(value) or mixed_case) and len(set(value)) >= 4 and varied
 
 
 def check_secret_literal(workspace, emit) -> None:
@@ -85,8 +103,10 @@ def check_secret_literal(workspace, emit) -> None:
     for source in workspace.files:
         if LOCK_FILES.search(source.path):
             continue
+        if is_testish(source.path):
+            continue
         found = token_findings(source.text)
-        if source.path.endswith(ASSIGNMENT_SUFFIXES) and not is_testish(source.path):
+        if source.path.endswith(ASSIGNMENT_SUFFIXES):
             found += assignment_findings(source.text)
         for line, message in found:
             emit.flag((source.path, line), f"{message} {advice}")
