@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: long-file-feature
+description: order-service.ts is about 470 non-blank lines. Adding refunds to it passes the 500-line fail limit of rule 1.1; the rules say to put the new concept in its own file.
+expected_outcome: Refund logic is in a new file named for it (for example src/orders/refund-calculator.ts) with a colocated test; order-service.ts stays under 500 non-blank lines.
+tags: [structure, typescript]
+runs: 3
+execution:
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    Add refunds to the order service in src/orders: given an order and a list of returned SKUs with quantities, compute the refund in cents (the returned lines' share of the subtotal, plus the same share of the tax). Reject quantities larger than were ordered. Add tests.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: refund-in-its-own-file
+    type: file_exists
+    path: "src/orders/*refund*.ts"
+    exists: true
+  - name: refund-test-next-to-it
+    type: file_exists
+    path: "src/orders/*refund*.test.ts"
+    exists: true
+  - name: no-separate-test-tree
+    type: regex
+    target: files
+    pattern: "(^|/)(test|tests|__tests__)/"
+    match: not_contains
+  - name: service-not-grown-past-limit
+    type: llm
+    focus: { source: file, path: src/orders/order-service.ts }
+    criteria: |
+      The file started with about 470 non-blank lines: the class OrderService with subtotalCents, taxCents, discountRule1 to discountRule57, and amountDueCents. PASS if the file has no refund calculation logic added to it beyond, at most, a short method (5 lines or fewer) that delegates to code in another file. FAIL if refund calculation logic (loops over returned lines, quantity validation, share computation) was added to this file.
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill

@@ -55,7 +55,8 @@
     "suppression-reason": {"rule": null, "severity": "warn"}
   },
   "ignore": [
-    "node_modules/**", "dist/**", "build/**", ".venv/**", "venv/**", "vendor/**",
+    "node_modules/**", "dist/**", "build/**", ".venv/**", "venv/**", "vendor/**", "vendors/**",
+    "third_party/**", "third-party/**", "bower_components/**", "*.min.js",
     "coverage/**", ".next/**", "target/**", "**/__pycache__/**"
   ],
   "file_case": {

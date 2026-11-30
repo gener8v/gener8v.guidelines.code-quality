@@ -44,3 +44,13 @@ The rules are written in [ASD-STE100 Simplified Technical English](https://www.a
 ## The tool obeys its own rules
 
 `cq-measure` must report no `fail` findings on this repository. Put each unit test next to its module as `<module>_test.py`.
+
+## Evals
+
+`evals/` holds `claude plugin eval` cases. Each case builds a small git repository with `scaffold.sh`, gives the agent a task that invites one rule violation, and grades the result. The run compares the agent with the plugin against the agent without it:
+
+```
+claude plugin eval . --scaffold --trust-plugin --no-publish --allow-tools Write Edit --model sonnet --runs 3 -j 3 --threshold 0
+```
+
+The cases give the agent no shell, so a case does not depend on a sandbox for Bash. Results go to `evals/results/`, which git ignores. When you change a skill or the hook, run the evals before and after, and give both deltas in the pull request.

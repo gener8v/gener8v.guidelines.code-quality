@@ -1,6 +1,8 @@
 import unittest
 
-from cq_measure.structure.duplication.orphans import reference_tokens
+import re
+
+from cq_measure.structure.duplication.orphans import count_tokens, reference_tokens
 from cq_measure.testing import findings_for
 
 
@@ -19,6 +21,18 @@ class OrphanFileTest(unittest.TestCase):
 
     def test_reference_tokens(self):
         self.assertEqual(reference_tokens("svc/api/server.py"), ["server.py", "api/server", "api.server"])
+
+
+    def test_one_pass_count_agrees_with_the_token_pattern(self):
+        text = (
+            "import x from './api/server'; require('api/server.js'); from api.server import y\n"
+            "my-server.py server.pyc server.py.bak /svc/api/server.py api.server.x xapi/server server.py"
+        )
+        tokens = {"server.py", "api/server", "api.server"}
+        counts = count_tokens(text, tokens, max(map(len, tokens)))
+        for token in tokens:
+            pattern = re.compile(r"(?<![\w.-])" + re.escape(token) + r"(?![\w-])")
+            self.assertEqual(counts[token], len(pattern.findall(text)), token)
 
 
 if __name__ == "__main__":
