@@ -20,6 +20,7 @@ def concepts_of(workspace, source) -> tuple[list[tuple[str, int, str]], int]:
     if source.language in JAVASCRIPT_LANGUAGES:
         exports = workspace.exports(source)
         concepts = [(e.name, e.line, "component" if e.component else "class") for e in exports if e.is_concept]
+        concepts = [item for item in concepts if not _EXCEPTION_NAME.search(item[0])]
         return concepts, len({e.name for e in exports if e.is_value})
     return [], 0
 

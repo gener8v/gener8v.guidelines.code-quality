@@ -90,9 +90,11 @@ def _reason(blocking: list, others: int) -> str:
     if others:
         lines.append(f"There are also {others} warn finding(s) in these files.")
     lines.append(
-        "Correct each finding in the lines that you changed, then run the checks of the project again. "
-        "If a finding is in code that you did not change, or the correction needs files to move, do not correct it: "
-        "tell the user, with the rule number (gener8v code-quality rules 8.1 and 8.4)."
+        "Correct each finding that your change caused, also when the correction needs a new file. "
+        "For example, if your addition makes a file too long, move the code that you added into a new file "
+        "named for its concept, with its test next to it. Then run the checks of the project again. "
+        "Report a finding to the user instead, with its rule number, only when it was there before your change, "
+        "or when the correction needs existing files to move or be renamed (gener8v code-quality rules 8.1 and 8.4)."
     )
     return "\n".join(lines)
 

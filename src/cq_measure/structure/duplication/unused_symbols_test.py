@@ -21,5 +21,14 @@ class UnusedSymbolTest(unittest.TestCase):
         self.assertEqual(findings_for(files, "unused-symbol", config), [])
 
 
+    def test_orm_schema_exports_are_read_by_their_tool(self):
+        files = {
+            "src/db/schema.ts": "export const integrationSettings = table();\n",
+            "src/db/schema/teams.ts": "export const teams = table();\n",
+            "src/billing/invoice.schema.ts": "export const invoices = table();\n",
+            "src/billing/rounding.ts": "export function roundHalfEven() {}\n",
+        }
+        self.assertEqual([f.path for f in findings_for(files, "unused-symbol")], ["src/billing/rounding.ts"])
+
 if __name__ == "__main__":
     unittest.main()

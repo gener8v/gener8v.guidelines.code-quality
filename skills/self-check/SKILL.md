@@ -51,9 +51,9 @@ Read the full diff. For each changed hunk, answer these questions. Each question
 
 ## 4. Correct or report
 
-- **A finding in lines that you changed:** correct it. Then run the tool again.
+- **A finding in lines that you changed, or a finding that your change caused:** correct it, also when the correction needs a new file. Example: your addition makes a file too long, so move the code that you added into a new file named for its concept, with its test next to it. Then run the tool again.
 - **A finding in code that you did not change:** report it. Do not correct it (rule 8.1).
-- **A structural finding that needs files to move:** for example a directory over its limit, a cycle between packages, or tests in a separate tree. Report it with a proposed plan. Do not move files without the user's approval (rule 8.4).
+- **A structural finding that needs existing files to move:** for example a directory over its limit, a cycle between packages, or tests in a separate tree. Report it with a proposed plan. Do not move files without the user's approval (rule 8.4).
 - **A finding that you think is wrong:** do not suppress it without a reason. If the user agrees, add `cq-ignore <check-id>: <reason>` on the line, or on one of the first five lines for the whole file.
 
 ## 5. Report

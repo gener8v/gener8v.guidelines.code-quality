@@ -12,7 +12,7 @@ The count is non-blank lines. A long file almost always holds more than one conc
 
 **Measure:** `one-concept` — warn.
 
-The check counts public top-level classes (Python), and exported classes or React components (TypeScript and JavaScript). More than one is a finding. Small private helpers that serve the one concept can stay in the file.
+The check counts public top-level classes (Python), and exported classes or React components (TypeScript and JavaScript). More than one is a finding. Small private helpers that serve the one concept can stay in the file. Two kinds of file hold one concept with more than one class: a family of errors (`NotFoundError`, `ConflictError` in `faults.ts`), and a compound component whose parts start with its name (`Checklist` and `ChecklistItem`). The check does not report them.
 
 Bad: `models.py` with `Invoice`, `Customer`, `Payment`, and `Refund`.
 Good: `invoice.py`, `customer.py`, `payment.py`, `refund.py` in a `billing/` directory.
@@ -49,4 +49,4 @@ The defaults follow the convention of each language:
 | TSX, JSX | `kebab-case` or `PascalCase`, one of the two for the whole repository |
 | Java, Kotlin, C#, Swift | `PascalCase` |
 
-The check ignores the role and test parts of a name (`.service`, `.test`, `test_`), and standard names such as `README.md`, `Dockerfile`, `__init__.py`, and `index.ts`. A repository can change the convention in `.code-quality.json`.
+The check ignores the role and test parts of a name (`.service`, `.test`, `test_`), and standard names such as `README.md`, `Dockerfile`, `__init__.py`, and `index.ts`. A React hook file is named for its hook (`useAuth.ts`, rule 1.3), so the check does not report it. A repository can change the convention in `.code-quality.json`.

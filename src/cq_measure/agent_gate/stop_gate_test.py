@@ -32,6 +32,7 @@ class StopGateTest(unittest.TestCase):
         self.assertEqual(output["decision"], "block")
         self.assertIn("src/a.py  rule 1.1  file-lines", output["reason"])
         self.assertNotIn("src/b.py", output["reason"])
+        self.assertIn("also when the correction needs a new file", output["reason"])
 
     def test_lets_the_agent_stop(self):
         with fixture_repo({"src/a.py": LONG, "src/b.py": "x = 1\n"}) as root:

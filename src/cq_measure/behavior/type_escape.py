@@ -57,7 +57,8 @@ def python_escapes(workspace, source) -> dict[int, set[str]]:
 
 
 def _uses_any(node) -> bool:
-    arguments = [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs, node.args.vararg, node.args.kwarg]
+    # `*args: Any` and `**kwargs: Any` pass values through; they do not escape a type that exists.
+    arguments = [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
     annotations = [arg.annotation for arg in arguments if arg is not None and arg.annotation is not None]
     annotations += [node.returns] if node.returns is not None else []
     return any(_is_any(part) for annotation in annotations for part in ast.walk(annotation))

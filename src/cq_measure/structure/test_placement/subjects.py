@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import posixpath
+import re
 from collections import defaultdict
 
 from cq_measure.codebase import (
@@ -42,13 +43,19 @@ def subject_dirs(test_path: str) -> list[str]:
     return found
 
 
+# A test whose name declares it an integration test (`ledger.db.test.ts`, `orders_integration_test.py`).
+_CROSS_CUTTING_NAME = re.compile(
+    r"\.(?:db|int|integration|e2e|api|contract|smoke)\.(?:test|spec)\.|_(?:integration|e2e)_test\.py$|^test_\w+_(?:integration|e2e)\.py$"
+)
+
+
 def _unit_tests(workspace):
     cross_cutting = set(workspace.config["cross_cutting_test_dirs"])
     for source in workspace.sources:
         family = family_of(source.language)
         if family not in MEASURED_FAMILIES or not is_test_file(source.path):
             continue
-        if any(part in cross_cutting for part in parts_of(source.directory)):
+        if any(part in cross_cutting for part in parts_of(source.directory)) or _CROSS_CUTTING_NAME.search(source.name):
             continue
         subject = test_subject(source.path)
         if subject:

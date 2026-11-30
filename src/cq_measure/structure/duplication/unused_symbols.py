@@ -19,6 +19,7 @@ FRAMEWORK_EXPORTS = frozenset(
     "dynamicParams revalidate runtime preferredRegion maxDuration fetchCache config loader action meta links "
     "headers handle ErrorBoundary getStaticPaths getStaticProps getServerSideProps prerender main handler".split()
 )
+_ORM_SCHEMA = re.compile(r"(?:^|/)schema/|(?:^|/)schema\.[cm]?[jt]s$|[.-]schema\.[cm]?[jt]s$")
 EXEMPT_STEMS = frozenset({"__init__", "__main__", "index", "conftest", "setup", "manage"})
 
 
@@ -53,6 +54,8 @@ def _skipped(workspace, source) -> bool:
         return True
     if is_config_name(source.name) or is_framework_file(source.path) or ".stories." in source.name:
         return True
+    if source.language in JAVASCRIPT_LANGUAGES and _ORM_SCHEMA.search(source.path):
+        return True  # An ORM schema (Drizzle, Kysely) is read by its migration tool, which a text search cannot see.
     return workspace.generated(source)
 
 

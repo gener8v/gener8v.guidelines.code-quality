@@ -22,5 +22,9 @@ class FileNameCaseTest(unittest.TestCase):
         self.assertEqual([f.path for f in findings_for(files, "file-name-case")], ["a/date-picker.tsx"])
 
 
+    def test_hook_files_are_named_for_their_hook(self):
+        files = {"src/auth/useAuth.ts": "export function useAuth() {}\n", "src/auth/sessionStore.ts": "export const a = 1;\n"}
+        self.assertEqual([f.path for f in findings_for(files, "file-name-case")], ["src/auth/sessionStore.ts"])
+
 if __name__ == "__main__":
     unittest.main()

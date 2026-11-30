@@ -35,7 +35,7 @@ The bad form permits `isLoading` and `isError` at the same time. The good form d
 
 **Measure:** `type-escape` — warn.
 
-Do not use `any`, `as any`, `@ts-ignore`, `# type: ignore`, or an unchecked cast to make a type error go away. The error usually shows a real fault. If a cast is necessary, write a comment that says why it is safe.
+Do not use `any`, `as any`, `@ts-ignore`, `# type: ignore`, or an unchecked cast to make a type error go away. The error usually shows a real fault. If a cast is necessary, write a comment that says why it is safe. `*args: Any` and `**kwargs: Any` pass values through to another call, so the check does not report them. `dict[str, Any]` in a public signature is a finding: give the data a type.
 
 ### 11.4 Name your constants
 
