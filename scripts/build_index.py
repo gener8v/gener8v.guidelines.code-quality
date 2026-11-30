@@ -6,7 +6,9 @@ The rule files in guidelines/ are the source of truth. This script:
 - reads every section and rule, with its Measure line;
 - makes sure that rule numbers, check IDs, severities, and thresholds agree
   with src/cq_measure/configuration/defaults.json;
-- writes AGENTS.md and the index block in skills/rules/SKILL.md.
+- writes AGENTS.md, the index block in skills/rules/SKILL.md, and
+  src/cq_measure/configuration/rules.json (the rule titles and links that
+  cq-measure puts in its SARIF output).
 
 Run it with --check in CI. Then it changes nothing, and it exits 1 when a
 generated file is out of date or the guidelines and the defaults disagree.
@@ -27,6 +29,7 @@ PARTS = (("structure", "Part A: Structure"), ("behavior", "Part B: Behavior"))
 DEFAULTS = REPO_ROOT / "src" / "cq_measure" / "configuration" / "defaults.json"
 AGENTS_MD = REPO_ROOT / "AGENTS.md"
 SKILL_MD = REPO_ROOT / "skills" / "rules" / "SKILL.md"
+RULES_JSON = REPO_ROOT / "src" / "cq_measure" / "configuration" / "rules.json"
 BLOB_URL = "https://github.com/gener8v/gener8v.guidelines.code-quality/blob/main/"
 START, END = "<!-- rules:start -->", "<!-- rules:end -->"
 
@@ -219,13 +222,35 @@ The text after each rule shows how it is measured. A check ID with `warn` and `f
 """
 
 
+def rule_anchor(rule: Rule) -> str:
+    """Return the GitHub anchor of the rule heading `### 1.1 Keep each source file short`."""
+    heading = f"{rule.number} {rule.title}".lower()
+    heading = re.sub(r"[^\w\- ]", "", heading)
+    return heading.replace(" ", "-")
+
+
+def render_rules_json(parts: list[tuple[str, list[Section]]]) -> str:
+    """Return the rule number, title, and link of each rule, for the SARIF output of cq-measure."""
+    rules = {}
+    for _, sections in parts:
+        for section in sections:
+            url = BLOB_URL + section.path.relative_to(REPO_ROOT).as_posix()
+            for rule in section.rules:
+                rules[rule.number] = {"title": rule.title, "url": f"{url}#{rule_anchor(rule)}"}
+    return json.dumps(rules, indent=2) + "\n"
+
+
 def build_outputs(parts: list[tuple[str, list[Section]]]) -> dict[Path, str]:
     agents = AGENTS_HEADER + render_index(parts, lambda p: BLOB_URL + p.relative_to(REPO_ROOT).as_posix())
     skill_index = render_index(parts, lambda p: "../../" + p.relative_to(REPO_ROOT).as_posix())
     skill = SKILL_MD.read_text(encoding="utf-8")
     head, rest = skill.split(START, 1)
     _, tail = rest.split(END, 1)
-    return {AGENTS_MD: agents, SKILL_MD: f"{head}{START}\n{skill_index}{END}{tail}"}
+    return {
+        AGENTS_MD: agents,
+        SKILL_MD: f"{head}{START}\n{skill_index}{END}{tail}",
+        RULES_JSON: render_rules_json(parts),
+    }
 
 
 def write_outputs(parts: list[tuple[str, list[Section]]], *, dry_run: bool) -> list[str]:

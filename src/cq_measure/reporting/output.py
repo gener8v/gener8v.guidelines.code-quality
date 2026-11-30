@@ -38,9 +38,19 @@ def render_text(findings: list[Finding], summary: dict) -> str:
     for check, counts in summary["by_check"].items():
         parts = ", ".join(f"{count} {severity}" for severity, count in counts.items())
         lines.append(f"  {check.ljust(width)}  {parts}")
+    if summary.get("baseline"):
+        lines.append(baseline_note(summary["baseline"]))
     if summary.get("typescript"):
         lines.append(typescript_note(summary["typescript"]))
     return "\n".join(lines) + "\n"
+
+
+def baseline_note(baseline: dict) -> str:
+    """Say how many findings the baseline accepted, and how many of its entries are fixed."""
+    note = f"{baseline['known']} more findings are in {baseline['file']}, and do not fail."
+    if baseline["gone"]:
+        note += f" {baseline['gone']} of its findings are fixed: run `cq-measure --write-baseline` to record the gain."
+    return note
 
 
 def typescript_note(status: dict) -> str:

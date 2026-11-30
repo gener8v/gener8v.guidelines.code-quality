@@ -84,5 +84,15 @@ class CompareDefaultsTest(unittest.TestCase):
         self.assertEqual([], errors)
 
 
+
+class RuleAnchorTest(unittest.TestCase):
+    def test_matches_the_github_heading_anchor(self):
+        rule = build_index.Rule("1.1", "Keep each source file short")
+        self.assertEqual("11-keep-each-source-file-short", build_index.rule_anchor(rule))
+
+    def test_drops_backticks_and_apostrophes(self):
+        rule = build_index.Rule("9.4", "Don't call an API that `pip` lacks")
+        self.assertEqual("94-dont-call-an-api-that-pip-lacks", build_index.rule_anchor(rule))
+
 if __name__ == "__main__":
     unittest.main()

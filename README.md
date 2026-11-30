@@ -39,9 +39,47 @@ Useful options:
 |---|---|
 | `--changed-since origin/main` | Measures the whole repository, and reports only findings in the changed files |
 | `--format json` | Gives JSON for an agent or a script |
+| `--format sarif` | Gives SARIF 2.1.0 for GitHub code scanning and other SARIF readers |
+| `--write-baseline` | Records every finding of the repository in `.code-quality-baseline.json` |
+| `--baseline FILE` / `--no-baseline` | Uses a different baseline file, or reports every finding |
 | `--fail-on warn` | Exits with code 1 on a `warn` finding too |
 | `--only file-lines,import-cycle` | Runs only the named checks |
 | `--list-checks` | Lists each check with its rule and limits |
+
+### Adopt the rules in an existing repository
+
+An existing repository usually has many findings on the first run. To fail only on new findings, record the current ones in a baseline, and commit the file:
+
+```
+cq-measure . --write-baseline
+git add .code-quality-baseline.json
+```
+
+When `.code-quality-baseline.json` exists, `cq-measure` uses it. A finding in the baseline does not fail. A new finding fails as usual. These changes make a finding new:
+
+- A second copy of a recorded finding in the same file.
+- A finding that goes from `warn` to `fail`, for example a file that grows from 341 lines to 520.
+- A file that moves to a new path.
+
+A line that moves, or a value that changes inside the same severity, does not make a finding new. When you correct baselined findings, the report says how many are fixed. Run `--write-baseline` again to record the gain, so that they cannot come back.
+
+### GitHub Action
+
+```yaml
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gener8v/gener8v.guidelines.code-quality@main
+        with:
+          fail-on: fail
+```
+
+The action measures the repository, writes the report to the job summary, and uploads the findings to GitHub code scanning, so that they show on the lines of a pull request. Private repositories need GitHub Advanced Security for code scanning. Without it, set `upload-sarif: "false"`. Other inputs: `path`, `changed-since` (check out with `fetch-depth: 0`), `baseline`, and `typescript`.
 
 ### TypeScript and JavaScript
 

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 DEFAULTS_PATH = Path(__file__).with_name("defaults.json")
+RULES_PATH = Path(__file__).with_name("rules.json")
 CONFIG_NAME = ".code-quality.json"
 
 
@@ -16,6 +17,11 @@ class ConfigError(Exception):
 def load_defaults() -> dict:
     """Return the built-in configuration."""
     return json.loads(DEFAULTS_PATH.read_text(encoding="utf-8"))
+
+
+def load_rules() -> dict:
+    """Return the title and link of each rule, by rule number. scripts/build_index.py writes the file."""
+    return json.loads(RULES_PATH.read_text(encoding="utf-8"))
 
 
 def load_config(root: Path) -> dict:
