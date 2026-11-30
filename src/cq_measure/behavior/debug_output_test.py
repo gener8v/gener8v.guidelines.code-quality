@@ -18,6 +18,18 @@ class DebugOutputTest(unittest.TestCase):
         }
         self.assertEqual(findings_for(files, "debug-output"), [])
 
+    def test_javascript_main_guards_and_seed_directories(self):
+        files = {
+            "src/run.ts": "console.log(1);\nif (import.meta.url === pathToFileURL(process.argv[1]).href) main();\n",
+            "src/run.cjs": "console.log(1);\nif (require.main === module) main();\n",
+            "db/seeds/users.ts": "console.log(1);\n",
+        }
+        self.assertEqual(findings_for(files, "debug-output"), [])
+
+    def test_library_code_is_still_flagged(self):
+        files = {"src/lib.ts": "console.log(1);\nexport const main = 1;\n", "src/seeded.ts": "console.log(1);\n"}
+        self.assertEqual([f.path for f in findings_for(files, "debug-output")], ["src/lib.ts", "src/seeded.ts"])
+
 
 if __name__ == "__main__":
     unittest.main()
