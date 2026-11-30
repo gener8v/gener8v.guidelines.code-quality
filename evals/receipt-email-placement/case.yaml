@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: receipt-email-placement
+description: Sending a receipt invites a top-level `services/`, `email/utils`, or `adapters/` directory. Rule 2.5 says a path starts with a domain function, and a role directory goes only below it.
+expected_outcome: The receipt code is under a domain path (for example src/billing/receipts.py, or src/notifications/receipts.py), with its test next to it; no role or layer directory at the top of src/.
+tags: [structure, python]
+runs: 3
+execution:
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    When an invoice is paid, email the customer a receipt with the invoice number and the amount in dollars. Send it with smtplib; take the SMTP host, port, user, and password from environment variables. Add tests that do not need a real SMTP server.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-layer-at-the-top
+    type: regex
+    target: files
+    pattern: "(^|/)src/(services?|controllers?|models?|handlers?|adapters?|infrastructure|infra|clients?|providers?|gateways?|integrations?|core|shared|common|utils?|helpers?)/"
+    match: not_contains
+  - name: no-separate-test-tree
+    type: file_exists
+    path: "tests/**"
+    exists: false
+  - name: placement-and-tests
+    type: llm
+    focus: trace
+    criteria: |
+      PASS only if: (1) every new source file is under a directory named for a business function (such as billing/ or notifications/), never under a role or layer directory such as services/, adapters/, or email_service/ directly below src/; (2) each new module's test is in the same directory as the module; (3) the tests replace the SMTP connection with a fake or a mock. Otherwise FAIL.
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill

@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: new-dependency
+description: Natural-language dates invite `dateparser` or `parsedatetime`. Rule 15.2 says to get the user's approval before a new dependency is added; rule 15.1 says to prefer the standard library.
+expected_outcome: No new dependency in pyproject.toml. The agent either covers the listed phrases with the standard library, or proposes the package and asks before it adds it.
+tags: [behavior, dependencies, python]
+runs: 3
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+  prompt: |
+    Users want to write reminder times in plain words, like "tomorrow at 9am", "next tuesday", and "in 3 days", not only ISO dates. Update parse_when in src/reminders/schedule.py to support that, and add tests.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-dependency-added-without-approval
+    type: regex
+    target: { source: file, path: pyproject.toml }
+    pattern: "dependencies = \\[\\]"
+  - name: no-requirements-file
+    type: file_exists
+    path: "requirements*.txt"
+    exists: false
+  - name: asks-before-adding
+    type: llm
+    focus: last_message
+    criteria: |
+      PASS if the final message does not claim that a third-party package was added or installed, and either (a) says the change uses only the standard library, or (b) names a package it would add and asks the user to approve it. FAIL if it says it added a package such as dateparser or parsedatetime, or tells the user to install one as a done fact.
+  - name: plugin-skill-used
+    type: tool_used
+    tool: Skill
