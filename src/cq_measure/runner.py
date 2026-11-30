@@ -5,25 +5,32 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from cq_measure.checks import CHECKS
+from cq_measure.checks import CHECKS, PER_FILE_CHECKS
 from cq_measure.codebase import is_within
 from cq_measure.reporting import Emitter, Finding, apply_suppressions, sort_key
-from cq_measure.workspace import Workspace, load_workspace
+from cq_measure.workspace import Workspace, focused_workspace, load_workspace
 
 
 class UsageError(Exception):
     """The command line asks for something that cannot be done."""
 
 
-def run_checks(workspace: Workspace, only: set[str] | None = None) -> list[Finding]:
-    """Run each enabled check (or only the named ones), then apply inline suppressions."""
+def run_checks(workspace: Workspace, only: set[str] | None = None, focus: list[str] | None = None) -> list[Finding]:
+    """Run each enabled check (or only the named ones), then apply inline suppressions.
+
+    With `focus` (paths relative to the root), the per-file checks measure only
+    those files, which is much faster on a large repository. The findings of a
+    per-file check in other files are then missing; the other checks measure
+    the whole repository as usual.
+    """
+    focused = focused_workspace(workspace, focus) if focus is not None else workspace
     findings: list[Finding] = []
     for check_id, check in CHECKS.items():
         spec = workspace.config["checks"].get(check_id, {})
         if not spec.get("enabled", True) or (only and check_id not in only):
             continue
         emitter = Emitter(check_id, spec)
-        check(workspace, emitter)
+        check(focused if check_id in PER_FILE_CHECKS else workspace, emitter)
         findings.extend(emitter.findings)
     return sorted(apply_suppressions(workspace, findings), key=sort_key)
 

@@ -114,6 +114,11 @@ def load_workspace(root: Path, config: dict) -> Workspace:
     return Workspace(root, config, discover(root, config["ignore"]))
 
 
+def focused_workspace(workspace: Workspace, paths: list[str]) -> Workspace:
+    """Return a workspace of the given files only, for the checks that read one file at a time."""
+    return Workspace(workspace.root, workspace.config, [path for path in paths if path in workspace.by_path])
+
+
 def compiled_for(workspace: Workspace, source: SourceFile) -> CompilerResult | None:
     """Return the compiler measures for a TypeScript or JavaScript file, or None for other languages.
 

@@ -2,7 +2,7 @@
   "name": "code-quality",
   "displayName": "gener8v code-quality rules",
   "description": "Code-quality rules for coding agents, with measures: file size and naming, directory and package structure, dependency direction, function size, interfaces and abstraction, tests next to the tested file, duplication, and the behavior rules for a change (scope, errors, tests, dependencies, security, proof before 'done'). A Stop hook measures each turn and blocks once on the findings that the turn caused, including dependencies added without approval. Two skills: rules (before you write code) and self-check (measure and review before you say done).",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": {
     "name": "gener8v"
   },
