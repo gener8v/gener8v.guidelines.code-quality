@@ -8,7 +8,7 @@ A function is the smallest unit that a reader must understand in one piece. Thes
 
 **Measure:** `function-lines` — warn above 40, fail above 80.
 
-The count is the non-blank lines of the function body. A function longer than 40 lines almost always does more than one job. Extract each step into a function with a name that says what the step does.
+The count is the lines of the function body that hold code. Blank lines, comment-only lines, and JSX comments (`{/* ... */}`) do not count. A function longer than 40 lines almost always does more than one job. Extract each step into a function with a name that says what the step does.
 
 ### 4.2 Keep nesting shallow
 

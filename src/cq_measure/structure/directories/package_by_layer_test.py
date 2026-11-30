@@ -14,6 +14,14 @@ class DomainFirstTest(unittest.TestCase):
         self.assertEqual(sorted(f.path for f in found), ["src/controllers", "src/logging", "src/services"])
         self.assertTrue(all(f.severity == "fail" for f in found))
 
+    def test_a_deployable_unit_is_not_a_layer_but_its_inside_is_checked(self):
+        files = {
+            "frontend/package.json": "{}", "frontend/src/ordering/cart.ts": "", "frontend/src/services/api.ts": "",
+            "backend/pyproject.toml": "", "backend/app/ordering/orders.py": "",
+            "server/index.ts": "",
+        }
+        self.assertEqual(flagged(files), ["frontend/src/services", "server"])
+
     def test_roles_below_a_domain_pass(self):
         files = {
             "src/accounting/disputes/services/a.ts": "",

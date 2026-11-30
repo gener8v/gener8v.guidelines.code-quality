@@ -122,3 +122,22 @@ test("refuses a typescript package without the compiler API, such as TypeScript 
 test("reports a clear error when typescript cannot be found", () => {
   assert.throws(() => loadTypescript(path.parse(process.cwd()).root, [], null), /not installed/);
 });
+
+test("comment-only lines and JSX comments are not body lines", { skip }, () => {
+  const text = `export function Card(props) {
+  // A comment line.
+  /* A block
+     comment. */
+  const title = props.title;
+
+  /** JSDoc. */
+  return (
+    <div>
+      {/* A JSX comment. */}
+      <h1>{title}</h1>
+    </div>
+  );
+}
+`;
+  assert.equal(byName(measure(text).functions).Card.lines, 6);
+});

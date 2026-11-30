@@ -13,19 +13,45 @@ _NOOP_PROMISE_CATCH = re.compile(
     r"|\.catch\(\s*function\s*\([^()]*\)\s*\{\s*\}\s*\)"
 )
 NOOP_STATEMENTS = (ast.Pass, ast.Continue)
+BROAD_ERRORS = {"Exception", "BaseException"}
 
 
-def python_swallows(tree: ast.AST) -> list[tuple[int, str]]:
-    """Return (line, message) for empty handlers and bare `except:` clauses that do not re-raise."""
+def python_swallows(tree: ast.AST, comment_lines: frozenset[int] = frozenset()) -> list[tuple[int, str]]:
+    """Return (line, message) for empty handlers and bare `except:` clauses that do not re-raise.
+
+    An empty handler that names a specific error type and holds a comment (the reason) is not a finding.
+    """
     found = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.ExceptHandler):
             continue
         if all(_is_noop(statement) for statement in node.body):
+            if _explained(node, comment_lines):
+                continue
             found.append((node.lineno, "The `except` block does nothing, so the error disappears."))
         elif node.type is None and not _reraises(node):
             found.append((node.lineno, "A bare `except:` catches every error, including interrupts."))
     return found
+
+
+def _explained(handler: ast.ExceptHandler, comment_lines: frozenset[int]) -> bool:
+    """Return True for a handler of named, specific error types with a comment on one of its lines."""
+    names = _error_names(handler.type)
+    if not names or names & BROAD_ERRORS:
+        return False
+    return any(line in comment_lines for line in range(handler.lineno, (handler.end_lineno or handler.lineno) + 1))
+
+
+def _error_names(node) -> set[str]:
+    """Return the names of the caught error types (`OSError`, `json.JSONDecodeError` → `JSONDecodeError`)."""
+    nodes = node.elts if isinstance(node, ast.Tuple) else [node] if node is not None else []
+    names = set()
+    for item in nodes:
+        if isinstance(item, ast.Name):
+            names.add(item.id)
+        elif isinstance(item, ast.Attribute):
+            names.add(item.attr)
+    return names
 
 
 def _is_noop(statement) -> bool:
@@ -51,7 +77,8 @@ def check_swallowed_error(workspace, emit) -> None:
             continue
         if source.language == "python":
             tree = workspace.python_tree(source)
-            found = python_swallows(tree) if tree else []
+            comment_lines = frozenset(comment.line for comment in workspace.comments(source))
+            found = python_swallows(tree, comment_lines) if tree else []
         elif source.language in JAVASCRIPT_LANGUAGES:
             found = javascript_swallows(workspace.scan(source))
         else:

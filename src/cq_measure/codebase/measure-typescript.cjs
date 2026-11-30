@@ -127,8 +127,31 @@ class FileMeasurer {
     const last = this.lineOf(body.end);
     if (first === last) return 1;
     const braced = body.kind === this.ts.SyntaxKind.Block || body.kind === this.ts.SyntaxKind.ParenthesizedExpression;
-    const lines = braced ? this.lines.slice(first, last - 1) : this.lines.slice(first - 1, last);
-    return lines.filter((line) => line.trim()).length;
+    const [from, to] = braced ? [first + 1, last - 1] : [first, last];
+    const code = this.codeLines();
+    let count = 0;
+    for (let line = from; line <= to; line += 1) if (code.has(line)) count += 1;
+    return count;
+  }
+
+  // The line numbers that hold a token. Comments, JSDoc, whitespace-only JSX text, and
+  // JSX comment containers ({/* ... */}) hold none.
+  codeLines() {
+    if (this.code) return this.code;
+    const ts = this.ts;
+    this.code = new Set();
+    const mark = (node) => {
+      if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+      if (node.kind === ts.SyntaxKind.EndOfFileToken) return;
+      if (ts.isJsxExpression(node) && !node.expression) return;
+      const children = node.getChildren(this.source);
+      if (children.length) return children.forEach(mark);
+      if (ts.isJsxText(node) && node.containsOnlyTriviaWhiteSpaces) return;
+      const end = this.lineOf(Math.max(node.getStart(this.source), node.end - 1));
+      for (let line = this.lineOf(node.getStart(this.source)); line <= end; line += 1) this.code.add(line);
+    };
+    mark(this.source);
+    return this.code;
   }
 
   functionName(node) {

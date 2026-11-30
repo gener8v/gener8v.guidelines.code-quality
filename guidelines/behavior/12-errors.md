@@ -8,6 +8,8 @@ An error that nobody sees is worse than a crash. A crash stops. A hidden error w
 
 Do not write an empty `catch`, an `except: pass`, or a `.catch(() => {})`. When you catch an error, handle it, or add context and raise it again.
 
+One exception: a Python handler that names a specific error type and has a comment that says why the error is safe to ignore is not a finding, for example `except FileNotFoundError: pass  # The first run has no cache.` A bare or broad handler (`except:`, `except Exception`, an empty `catch`) is a finding, also with a comment. If such a handler is intentional, mark it with `cq-ignore swallowed-error: <reason>`.
+
 In a test file, an empty `catch` is a warning, not a failure. A test can ignore an error on purpose, for example when the cleanup after a test removes a file that is possibly not there. An empty `catch` in a test can also hide a test failure. Thus, examine each one. If it is intentional, mark it with `cq-ignore swallowed-error: <reason>`.
 
 Bad:

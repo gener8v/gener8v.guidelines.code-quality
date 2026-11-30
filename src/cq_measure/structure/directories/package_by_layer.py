@@ -49,6 +49,8 @@ def check_package_by_layer(workspace, emit) -> None:
         name = posixpath.basename(path)
         if name.lower() not in roles or not at_top(workspace, path) or serves_urls(workspace, path):
             continue
+        if path in workspace.package_roots:
+            continue  # A directory with its own package manifest is a deployable unit, such as `frontend/`.
         example = posixpath.join(posixpath.dirname(path), "<domain>", name)
         emit.flag(
             (path, None),
