@@ -11,17 +11,24 @@ longer, or a full directory that the turn added a file to.
 
 from __future__ import annotations
 
-import os
 import re
-import subprocess
 import tempfile
-from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
+from cq_measure.agent_gate.committed_files import (
+    cache_key,
+    extract_head,
+    head_commit,
+    read_cache,
+    typescript_of,
+    write_cache,
+    write_committed,
+)
 from cq_measure.baseline import key_of
+from cq_measure.checks import PER_FILE_CHECKS
 from cq_measure.runner import run_checks
-from cq_measure.workspace import load_workspace
+from cq_measure.workspace import Workspace, load_workspace
 
 MIN_GROWTH = {"file-lines": 20, "function-lines": 5}
 _NUMBER = re.compile(r"\d+")
@@ -56,47 +63,40 @@ def _growth(finding) -> int:
 
 
 def findings_at_head(root: Path, config: dict, edited: list[str], checks: set[str]) -> list | None:
-    """Return the findings of the given checks on a copy of `HEAD`, or None when there is no commit or git fails."""
-    with tempfile.TemporaryDirectory(prefix="cq-head-") as directory:
-        copy = Path(directory)
-        if not _extract_head(root, copy):
+    """Return the findings of the given checks at `HEAD`, or None when there is no commit or git fails.
+
+    The cross-file findings come from the cache, or from a copy of the whole
+    commit. The per-file findings come from the committed versions of the
+    edited files only.
+    """
+    commit = head_commit(root)
+    if commit is None:
+        return None
+    with typescript_of(root, edited):
+        cross_file = _cross_file_at_head(root, config, commit, checks - PER_FILE_CHECKS)
+        if cross_file is None:
             return None
-        with _typescript_of(root, edited):
-            return run_checks(load_workspace(copy, config), checks)
+        per_file = _per_file_at_head(root, config, edited, checks & PER_FILE_CHECKS) if checks & PER_FILE_CHECKS else []
+    return [finding for finding in cross_file + per_file if finding.check in checks]
 
 
-def _extract_head(root: Path, destination: Path) -> bool:
-    try:
-        archive = subprocess.Popen(["git", "-C", str(root), "archive", "--format=tar", "HEAD"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        extract = subprocess.run(["tar", "-x", "-C", str(destination)], stdin=archive.stdout, capture_output=True, check=False)
-        archive.stdout.close()
-        return archive.wait() == 0 and extract.returncode == 0
-    except OSError:
-        return False
+def _cross_file_at_head(root: Path, config: dict, commit: str, checks: set[str]) -> list | None:
+    """Return the findings of the cross-file checks at `HEAD`: from the cache, or measured on a copy of the commit."""
+    key = cache_key(commit, config)
+    by_check = read_cache(root, key)
+    missing = checks - set(by_check)
+    if missing:
+        with tempfile.TemporaryDirectory(prefix="cq-head-") as directory:
+            copy = Path(directory)
+            if not extract_head(root, copy):
+                return None
+            measured = run_checks(load_workspace(copy, config), missing)
+        by_check.update({check: [finding for finding in measured if finding.check == check] for check in missing})
+        write_cache(root, key, by_check)
+    return [finding for check in checks for finding in by_check[check]]
 
 
-@contextmanager
-def _typescript_of(root: Path, edited: list[str]):
-    """Measure the copy with the TypeScript package of the repository, because the copy has no node_modules."""
-    package = None if os.environ.get("CQ_TYPESCRIPT") else _typescript_package(root, edited)
-    if package is None:
-        yield
-        return
-    os.environ["CQ_TYPESCRIPT"] = str(package)
-    try:
-        yield
-    finally:
-        del os.environ["CQ_TYPESCRIPT"]
-
-
-def _typescript_package(root: Path, edited: list[str]) -> Path | None:
-    for path in [*edited, "."]:
-        directory = (root / path).parent if path != "." else root
-        while directory == root or root in directory.parents:
-            package = directory / "node_modules" / "typescript"
-            if (package / "package.json").is_file():
-                return package
-            if directory == root:
-                break
-            directory = directory.parent
-    return None
+def _per_file_at_head(root: Path, config: dict, edited: list[str], checks: set[str]) -> list:
+    with tempfile.TemporaryDirectory(prefix="cq-head-files-") as directory:
+        copy = Path(directory)
+        return run_checks(Workspace(copy, config, write_committed(root, edited, copy)), checks)

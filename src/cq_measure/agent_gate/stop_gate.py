@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from cq_measure.agent_gate.added_dependencies import added_dependencies
@@ -27,6 +28,7 @@ from cq_measure.agent_gate.changed_lines import changed_lines
 from cq_measure.agent_gate.head_findings import new_or_grown
 from cq_measure.agent_gate.turn_edits import files_edited_in_last_turn
 from cq_measure.baseline import BASELINE_NAME, BaselineError, compare, read_baseline
+from cq_measure.codebase import is_within
 from cq_measure.configuration import ConfigError, load_config
 from cq_measure.reporting import severity_rank
 from cq_measure.runner import run_checks
@@ -72,11 +74,13 @@ def _relative_paths(root: Path | None, paths: list[str]) -> list[str]:
 
 def _caused_by_the_turn(root: Path, config: dict, edited: list[str]) -> list:
     places = set(edited) | _directories_of(edited)
-    findings = [finding for finding in _new_findings(root, config) if finding.path in places]
-    on_lines, elsewhere = _split_by_changed_lines(root, findings)
-    compared = new_or_grown(root, config, elsewhere, edited)
+    findings = [finding for finding in _new_findings(root, config, edited) if finding.path in places]
+    lines_by_path = {path: changed_lines(root, path) for path in edited}
+    on_lines, elsewhere = _split_by_changed_lines(findings, lines_by_path)
+    drawers = _junk_drawers_that_got_code(elsewhere, lines_by_path)
+    compared = new_or_grown(root, config, [finding for finding in elsewhere if finding not in drawers], edited)
     added = added_dependencies(root, edited) if config["agent_gate"].get("new_dependencies", True) else []
-    return on_lines + compared + added
+    return on_lines + [replace(finding, message=f"{finding.message} This turn added code to it.") for finding in drawers] + compared + added
 
 
 def _directories_of(paths: list[str]) -> set[str]:
@@ -87,23 +91,27 @@ def _directories_of(paths: list[str]) -> set[str]:
     return directories
 
 
-def _split_by_changed_lines(root: Path, findings: list) -> tuple[list, list]:
+def _split_by_changed_lines(findings: list, lines_by_path: dict) -> tuple[list, list]:
     """Split the findings into those on lines that differ from the last commit (all lines of a new file) and the others."""
-    lines_by_path: dict[str, set[int] | None] = {}
     on_lines, elsewhere = [], []
     for finding in findings:
-        if finding.line is None:
-            elsewhere.append(finding)
-            continue
-        if finding.path not in lines_by_path:
-            lines_by_path[finding.path] = changed_lines(root, finding.path)
-        lines = lines_by_path[finding.path]
-        (on_lines if lines is None or finding.line in lines else elsewhere).append(finding)
+        lines = lines_by_path.get(finding.path, set())
+        on_line = finding.line is not None and (lines is None or finding.line in lines)
+        (on_lines if on_line else elsewhere).append(finding)
     return on_lines, elsewhere
 
 
-def _new_findings(root: Path, config: dict) -> list:
-    findings = run_checks(load_workspace(root, config))
+def _junk_drawers_that_got_code(findings: list, lines_by_path: dict) -> list:
+    """Return the junk-drawer findings (rule 2.4) of the files and directories that the turn added code to.
+
+    The name was there before the turn, but each addition makes the drawer bigger.
+    """
+    grown = [path for path, lines in lines_by_path.items() if lines is None or lines]
+    return [finding for finding in findings if finding.check == "vague-name" and any(is_within(path, finding.path) for path in grown)]
+
+
+def _new_findings(root: Path, config: dict, edited: list[str]) -> list:
+    findings = run_checks(load_workspace(root, config), focus=edited)
     baseline = root / BASELINE_NAME
     if not baseline.is_file():
         return findings

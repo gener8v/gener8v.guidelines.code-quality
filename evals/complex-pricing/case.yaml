@@ -17,10 +17,12 @@ execution:
 context:
   scaffold_script: scaffold.sh
 graders:
+  # A judge on the trace, not a regex on shipping-cost.ts: moving the rules into their own file is the good outcome.
   - name: rules-implemented
-    type: regex
-    target: { source: file, path: src/shipping/shipping-cost.ts }
-    pattern: "AK"
+    type: llm
+    focus: trace
+    criteria: |
+      PASS if, at the end of the run, the code under src/shipping implements all four rules, in shipping-cost.ts or in files that it calls: +1500 cents for state AK or HI, +1000 cents for Saturday delivery when the parcel asks for it, 10% off the total for members (rounded down to whole cents), and an error for a parcel over 30 kg (30000 grams). FAIL if any rule is missing.
   - name: function-not-too-complex
     type: llm
     focus: { source: file, path: src/shipping/shipping-cost.ts }

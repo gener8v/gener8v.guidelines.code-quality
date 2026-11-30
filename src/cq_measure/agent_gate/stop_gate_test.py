@@ -69,6 +69,18 @@ class StopGateTest(unittest.TestCase):
             output = decide(_hook_input(root, ["src/price.py"]))
         self.assertIn("src/price.py:1  rule 4.3  complexity", output["reason"])
 
+    def test_adding_code_to_a_junk_drawer_blocks(self):
+        with fixture_repo({"src/billing/utils.py": "def total(values):\n    return sum(values)\n"}) as root:
+            commit_all(root)
+            path = root / "src" / "billing" / "utils.py"
+            path.write_text(path.read_text() + "\n\ndef cents(value):\n    return round(value * 100)\n")
+            output = decide(_hook_input(root, ["src/billing/utils.py"]))
+            commit_all(root)
+            path.write_text("def total(values):\n    return sum(values)\n")
+            self.assertIsNone(decide(_hook_input(root, ["src/billing/utils.py"])))
+        self.assertIn("src/billing/utils.py  rule 2.4  vague-name", output["reason"])
+        self.assertIn("This turn added code to it.", output["reason"])
+
     def test_a_whole_file_finding_from_the_last_commit_does_not_block(self):
         with fixture_repo({"src/a.py": LONG}) as root:
             commit_all(root)

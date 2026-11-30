@@ -112,7 +112,7 @@ The baseline also applies. If a finding is at or above `agent_gate.block_on` (de
 - To not report new dependencies, set `"agent_gate": { "new_dependencies": false }`.
 - To turn the hook off for a session, set `CQ_STOP_GATE=off`.
 - The hook needs Python 3.10 or later, or `uv`. To read `pyproject.toml` and `Cargo.toml`, it needs Python 3.11 or later.
-- On a large repository, the hook can take some seconds: it measures the repository, and a copy of the last commit when a file finding needs a comparison.
+- The hook takes a few seconds: about 2 s on a repository of 300 files, and about 5 s on one of 1,000 files. It measures only the edited files with the per-file checks, and it keeps the findings of the last commit in `.git/cq-measure/`, so that the first turn after a commit is the slowest.
 
 ### The skills
 
