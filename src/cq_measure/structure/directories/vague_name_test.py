@@ -25,6 +25,15 @@ class VagueNameTest(unittest.TestCase):
         files = {"src/currency/format.ts": "", "src/oauth2.py": "", "app/projects/new/page.tsx": "", "src/v2/api.py": ""}
         self.assertEqual(findings_for(files, "vague-name"), [])
 
+    def test_migration_files_are_exempt(self):
+        files = {
+            "db/migrations/0002_users_new.py": "",
+            "db/migrations/other/0001.py": "",
+            "alembic/versions/ab12_cart_old.py": "",
+            "src/cart_old.py": "",
+        }
+        self.assertEqual([f.path for f in findings_for(files, "vague-name")], ["src/cart_old.py"])
+
 
 if __name__ == "__main__":
     unittest.main()

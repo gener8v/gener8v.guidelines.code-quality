@@ -122,6 +122,12 @@ def is_cli_entry(source) -> bool:
     return source.text.startswith("#!") or bool(_MAIN_BLOCK.search(source.text)) or bool(_JS_MAIN_GUARD.search(source.text))
 
 
+def in_migrations(path: str) -> bool:
+    """Return True below `migrations/` or `alembic/versions/`."""
+    parts = path.split("/")
+    return "migrations" in parts or any(a == "alembic" and b == "versions" for a, b in zip(parts, parts[1:]))
+
+
 def in_seed_dir(path: str) -> bool:
     """Return True below a `seed/` or `seeds/` directory."""
     return any(part in SEED_DIRS for part in parts_of(posixpath.dirname(path)))

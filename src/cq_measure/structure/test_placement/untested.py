@@ -8,6 +8,7 @@ import re
 from cq_measure.codebase import (
     JAVASCRIPT_LANGUAGES,
     family_of,
+    in_migrations,
     is_config_name,
     is_declaration,
     is_framework_file,
@@ -50,7 +51,7 @@ def _exempt(workspace, source) -> bool:
         return True
     if source.stem in EXEMPT_STEMS or is_config_name(source.name) or is_framework_file(source.path):
         return True
-    if is_declaration(source.path) or ".stories." in source.name or "migrations" in source.path.split("/"):
+    if is_declaration(source.path) or ".stories." in source.name or in_migrations(source.path):
         return True
     return workspace.generated(source)
 
